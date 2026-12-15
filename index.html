@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>Tartu AI Giid 12.0 – Ultimate Final</title>
+  <style>
+    :root { --bg:#0b0f19; --card:#151c2c; --accent:#38bdf8; --accent-glow:rgba(56,189,248,.35); --text:#f1f5f9; --muted:#94a3b8; --success:#10b981; --warn:#f59e0b; --danger:#ef4444; --gold:#fbbf24; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:12px; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+    .container { width:100%; max-width:460px; display:flex; flex-direction:column; gap:11px; }
+    header { display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:11px 14px; border-radius:16px; border:1px solid #1e293b; }
+    h1 { margin:0; font-size:1.05rem; cursor:pointer; user-select:none; }
+    .badges { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .badge { background:rgba(56,189,248,.15); color:var(--accent); padding:4px 9px; border-radius:20px; font-weight:700; font-size:.78rem; }
+    .badge-prog { background:rgba(16,185,129,.15); color:var(--success); }
+    .badge-streak { background:rgba(251,191,36,.15); color:var(--gold); }
+    .icon-btn { background:#1e293b; color:var(--text); border:1px solid #334155; padding:5px 8px; border-radius:10px; font-size:.78rem; font-weight:700; cursor:pointer; width:auto; }
+    .progress-bar-bg { width:100%; height:5px; background:#1e293b; border-radius:99px; overflow:hidden; }
+    .progress-bar-fill { height:100%; background:var(--success); width:0%; transition:width .4s ease; }
+    .card { background:var(--card); border-radius:16px; padding:14px; border:1px solid #1e293b; }
+    .mode-switch { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; background:#0f172a; padding:5px; border-radius:14px; border:1px solid #1e293b; }
+    .mode-btn { background:transparent; color:var(--muted); padding:8px 4px; border-radius:10px; font-size:.8rem; font-weight:700; cursor:pointer; border:none; transition:all .2s; }
+    .mode-btn.active { background:var(--accent); color:#0f172a; box-shadow:0 2px 8px var(--accent-glow); }
+    .tour-select-row label { display:block; font-size:.76rem; color:var(--muted); margin-bottom:4px; font-weight:600; }
+    .tour-select-row select { width:100%; padding:10px 12px; border-radius:12px; border:1px solid #94a3b8; background:#ffffff; color:#0f172a; font-size:.86rem; font-weight:700; cursor:pointer; appearance:none; background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; background-size:16px; padding-right:34px; }
+    .tour-select-row select option { background:#ffffff; color:#0f172a; font-weight:600; }
+    .ai-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; border-bottom:1px solid #1e293b; padding-bottom:8px; }
+    .ai-avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#818cf8); display:flex; align-items:center; justify-content:center; font-size:1.25rem; box-shadow:0 0 12px var(--accent-glow); flex-shrink:0; }
+    .ai-status { font-size:.75rem; color:var(--success); display:flex; align-items:center; gap:4px; }
+    .dot { width:7px; height:7px; background:var(--success); border-radius:50%; display:inline-block; animation:blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .chat-box { max-height:170px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:4px; margin-bottom:10px; }
+    .msg { padding:9px 12px; border-radius:12px; font-size:.85rem; line-height:1.45; max-width:88%; }
+    .msg-ai { background:#0f172a; border:1px solid #1e293b; color:#e2e8f0; align-self:flex-start; border-bottom-left-radius:3px; }
+    .msg-user { background:rgba(56,189,248,.2); border:1px solid rgba(56,189,248,.4); color:#f8fafc; align-self:flex-end; border-bottom-right-radius:3px; }
+    .quick-chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:6px; }
+    .chip { background:#1e293b; color:var(--accent); border:1px solid #334155; padding:5px 10px; border-radius:16px; font-size:.75rem; white-space:nowrap; cursor:pointer; width:auto; }
+    .chat-input-row { display:flex; gap:6px; }
+    .chat-input-row input { margin-bottom:0; padding:9px 12px; font-size:.88rem; }
+    .chat-send { width:auto; padding:0 14px; background:var(--accent); color:#0f172a; border-radius:12px; font-weight:700; }
+    .nav-bar { display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:10px 12px; border-radius:12px; margin-bottom:10px; border:1px solid #1e293b; }
+    .radar-pill { background:rgba(56,189,248,.15); color:var(--accent); font-weight:800; padding:6px 12px; border-radius:20px; font-size:.9rem; white-space:nowrap; }
+    #map { height:210px; width:100%; border-radius:12px; z-index:1; border:1px solid #334155; background:#0f172a; }
+    .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+    button { width:100%; padding:11px; border:none; border-radius:12px; font-size:.9rem; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#0f172a; }
+    .btn-secondary { background:#1e293b; color:var(--text); border:1px solid #334155; }
+    .btn-success { background:var(--success); color:#052e16; }
+    .btn-gold { background:var(--gold); color:#422006; }
+    .btn-danger { background:var(--danger); color:#fff; }
+    .btn-test { background:transparent; color:var(--muted); border:1px dashed #334155; font-size:.76rem; padding:7px; }
+    .row { display:flex; gap:8px; }
+    input { width:100%; padding:11px; border-radius:12px; border:1px solid #334155; background:#0f172a; color:var(--text); font-size:.95rem; margin-bottom:10px; }
+    .hidden { display:none !important; }
+    .hint-box { background:rgba(245,158,11,.12); border-left:3px solid var(--warn); padding:9px 12px; border-radius:8px; font-size:.85rem; color:#fde68a; margin-bottom:10px; }
+    .fact-box { background:rgba(56,189,248,.1); border-left:3px solid var(--accent); padding:11px; border-radius:8px; font-size:.85rem; color:#e2e8f0; margin-top:10px; line-height:1.45; }
+    .toast-container { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+    .toast { background:linear-gradient(135deg,#1e293b,#0f172a); border:2px solid var(--gold); color:#fde68a; padding:10px 16px; border-radius:14px; font-weight:700; font-size:.85rem; box-shadow:0 4px 20px rgba(251,191,36,.35); animation:toastIn .35s ease, toastOut .35s ease 3.2s forwards; max-width:340px; text-align:center; }
+    .toast.echo-toast { border-color:var(--accent); color:#e0f2fe; box-shadow:0 4px 20px rgba(56,189,248,.45); }
+    @keyframes toastIn { from{opacity:0; transform:translateY(-18px) scale(.92)} to{opacity:1; transform:translateY(0) scale(1)} }
+    @keyframes toastOut { to{opacity:0; transform:translateY(-14px) scale(.96)} }
+    .badge-wall { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:8px; }
+    .achievement { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:6px 4px; text-align:center; font-size:1.1rem; opacity:.25; transition:all .3s; }
+    .achievement.unlocked { opacity:1; border-color:var(--gold); background:rgba(251,191,36,.12); box-shadow:0 0 10px rgba(251,191,36,.25); }
+    .summary-box { background:rgba(16,185,129,.1); border-left:3px solid var(--success); padding:12px; border-radius:8px; font-size:.85rem; color:#d1fae5; margin-top:10px; line-height:1.55; }
+    .photo-preview { width:100%; border-radius:12px; margin-top:8px; border:1px solid #334155; }
+    .weather-pill { font-size:.75rem; background:rgba(56,189,248,.12); color:var(--accent); padding:4px 8px; border-radius:12px; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:10000; display:flex; align-items:center; justify-content:center; padding:12px; }
+    .modal-card { background:var(--card); border:1px solid #334155; border-radius:16px; padding:14px; width:100%; max-width:440px; max-height:88vh; overflow-y:auto; }
+    .friends-list { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+    .friend-item { background:#0f172a; border:1px solid #1e293b; padding:8px 10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; font-size:.85rem; }
+    .group-code { font-family:monospace; background:#0f172a; border:1px dashed var(--accent); padding:8px; border-radius:10px; text-align:center; font-size:1.1rem; letter-spacing:2px; color:var(--accent); margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+  <div class="container">
+    <header>
+      <h1 id="appTitle" onclick="handleTitleClick()">🤖 Tartu AI Giid</h1>
+      <div class="badges">
+        <div class="badge badge-streak" id="streakDisplay">🔥 0</div>
+        <div class="badge badge-prog" id="progDisplay">0 / 15</div>
+        <div class="badge" id="scoreDisplay">100 p</div>
+        <button class="icon-btn" id="langToggle" onclick="toggleLang()">🇬🇧 ENG</button>
+        <button class="icon-btn" id="adminToggle" onclick="openAdmin()" title="Admin">🔐</button>
+      </div>
+    </header>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progBar"></div></div>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeWalk" onclick="setMode('walk')">🚶 Jalgsi</button>
+      <button class="mode-btn" id="modeBike" onclick="setMode('bike')">🚲 Ratas</button>
+      <button class="mode-btn" id="modeCar" onclick="setMode('car')">🚗 Auto</button>
+    </div>
+    <div class="card">
+      <div class="tour-select-row">
+        <label id="tourLabel">🗺️ Vali teematuur (15 punkti):</label>
+        <select id="tourSelect" onchange="setTour(this.value)"></select>
+      </div>
+      <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+        <span class="weather-pill" id="weatherPill">🌤️ Ilm laeb...</span>
+        <button class="btn-test" style="width:auto;" onclick="requestNotifications()" id="notifBtn">🔔 Teavitused</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ai-header">
+        <div class="ai-avatar">🤖</div>
+        <div>
+          <strong style="font-size:.95rem;" id="aiName">Tartu AI Giid (Kaja)</strong>
+          <div class="ai-status"><span class="dot"></span> <span id="aiOnline">Valmis sinuga koos Tartut avastama</span></div>
+        </div>
+      </div>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="quick-chips" id="quickChips"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Küsi giidilt..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="chat-send" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="nav-bar">
+        <div style="font-size:.82rem; color:#cbd5e1; padding-right:8px;" id="targetLabel">Sihtmärk: laen...</div>
+        <div class="radar-pill" id="radarCircle">-- m</div>
+      </div>
+      <div id="map"></div>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="btn-primary" id="startBtn" onclick="startTracking()">🧭 Käivita GPS</button>
+        <button class="btn-gold" id="nearbyBtn" onclick="findNearestGlobal()">📍 Avasta lähedal</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn-secondary" id="photoBtn" onclick="takePhoto()">📷 Foto</button>
+        <button class="btn-secondary" id="friendsBtn" onclick="openFriends()">👥 Sõbrad & Grupp</button>
+        <button class="btn-secondary" id="arBtn" onclick="openAR()">🕶️ AR</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn-danger" id="emergBtn" onclick="callEmergency()">🚨 Hädaabi</button>
+      </div>
+      <div class="row hidden" id="devPanel" style="margin-top:8px;">
+        <button class="btn-test" onclick="simulateArrival()">⚡ Simuleeri</button>
+        <button class="btn-test" onclick="skipTarget()">⏭️ Järgmine</button>
+        <button class="btn-test" onclick="showTourSummary()">🏁 Lõpeta tuur</button>
+      </div>
+    </div>
+    <div class="card hidden" id="echoCard">
+      <h3 style="margin-top:0; color:var(--accent); font-size:1rem;" id="echoTitle"></h3>
+      <p id="echoStory" style="font-size:.9rem; line-height:1.5; color:#cbd5e1;"></p>
+      <div id="quizArea">
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn-secondary" id="listenBtn" onclick="playEchoSound()">🔔 Kuula kaja</button>
+          <button class="btn-secondary" id="hintBtn" onclick="showHint()">💡 Vihje (-20 p)</button>
+        </div>
+        <div id="hintBox" class="hint-box hidden"></div>
+        <input type="text" id="answerInput" placeholder="Sisesta oma vastus..." />
+        <button class="btn-success" id="submitBtn" onclick="checkAnswer()">Kinnita vastus</button>
+      </div>
+      <div id="feedbackBox" class="hidden" style="margin-top:10px; padding:11px; border-radius:10px; font-weight:600; text-align:center; font-size:.9rem;"></div>
+      <div id="factBox" class="fact-box hidden"></div>
+      <img id="photoPreview" class="photo-preview hidden" alt="Foto" />
+      <div class="row" style="margin-top:10px;">
+        <button id="nextAfterFactBtn" class="btn-primary hidden" onclick="proceedNext()">Edasi järgmise paiga juurde ➡️</button>
+      </div>
+    </div>
+    <div class="card" id="achievementsCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong style="font-size:.9rem; color:var(--gold);" id="achievementsTitle">🏅 Saavutused</strong>
+        <span style="font-size:.75rem; color:var(--muted);" id="achievementsCount">0 / 15</span>
+      </div>
+      <div class="badge-wall" id="badgeWall"></div>
+    </div>
+    <div class="card hidden" id="summaryCard">
+      <h3 style="margin-top:0; color:var(--success); font-size:1rem;" id="summaryTitle">🏁 Tuur läbi!</h3>
+      <div id="summaryStats" class="summary-box"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn-primary" onclick="hideSummary()" id="summaryCloseBtn">Sulge</button>
+        <button class="btn-gold" onclick="shareResult()" id="shareBtn">📤 Jaga tulemust</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:4px; opacity:.55;">
+      <button class="btn-test" onclick="resetGame()" id="resetBtn">🗑️ Nulli progress</button>
+    </div>
+  </div>
+  <div class="modal hidden" id="friendsModal">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:var(--accent);" id="friendsTitle">👥 Sõbrad & Grupituur</h3>
+      <div class="friends-list" id="friendsList"></div>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="friendNameInput" placeholder="Sõbra nimi..." style="margin-bottom:0;" />
+        <button class="btn-primary" style="width:auto; padding:0 12px;" onclick="addFriend()" id="addFriendBtn">Lisa</button>
+      </div>
+      <div class="group-code" id="groupCode">GRUPP-KOOD: —</div>
+      <div class="row">
+        <button class="btn-gold" onclick="createGroupCode()" id="createGroupBtn">Loo kood</button>
+        <button class="btn-secondary" onclick="joinGroupPrompt()" id="joinGroupBtn">Ühine koodiga</button>
+      </div>
+      <div style="margin-top:10px;"><button class="btn-secondary" onclick="closeFriends()" id="closeFriendsBtn">Sulge</button></div>
+    </div>
+  </div>
+  <div class="modal hidden" id="arModal">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:var(--accent);" id="arTitle">🕶️ AR-vaade</h3>
+      <video id="arVideo" autoplay playsinline muted style="width:100%; border-radius:12px; border:1px solid #334155; background:#000;"></video>
+      <div id="arOverlay" style="margin-top:8px; text-align:center;">
+        <div id="arTargetName" style="font-weight:800; font-size:1rem;"></div>
+        <div id="arDistance" style="font-size:.85rem; color:var(--muted);"></div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn-success" onclick="captureAR()" id="arSnapBtn">📸 Jäädvusta</button>
+        <button class="btn-secondary" onclick="closeAR()" id="arCloseBtn">Sulge</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal hidden" id="adminModal">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:var(--gold);" id="adminTitle">🔐 Admin paneel</h3>
+      <div id="adminStats" style="font-size:.82rem; line-height:1.5; margin-bottom:10px;"></div>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn-gold" onclick="adminUnlockAll()" id="adminUnlockBtn">🔓 Ava kõik</button>
+        <button class="btn-secondary" onclick="adminAddScore()" id="adminScoreBtn">+100 p</button>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn-secondary" onclick="adminSimulateAll()" id="adminSimBtn">⚡ Simuleeri</button>
+        <button class="btn-danger" onclick="adminReset()" id="adminResetBtn">🗑️ Nulli</button>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn-secondary" onclick="adminExport()" id="adminExportBtn">📤 Ekspordi</button>
+        <button class="btn-secondary" onclick="adminImportPrompt()" id="adminImportBtn">📥 Impordi</button>
+      </div>
+      <button class="btn-secondary" onclick="closeAdmin()" id="adminCloseBtn">Sulge</button>
+    </div>
+  </div><script>
+  if ('serviceWorker' in navigator) {
+    const swCode = `self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('activate', e => self.clients.claim());
+    self.addEventListener('fetch', e => { e.respondWith(caches.open('tartu-v12').then(c => c.match(e.request).then(r => r || fetch(e.request).then(n => { c.put(e.request, n.clone()); return n; }).catch(()=>r)))); });`;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+  }
+
+  let lang = localStorage.getItem('tartuLang') || 'et';
+  let travelMode = localStorage.getItem('tartuMode') || 'walk';
+  let currentTour = parseInt(localStorage.getItem('tartuTour') || '0', 10);
+  let tourDistanceWalked = 0, lastUserPos = null, consecutiveCorrect = 0;
+  let usedHintThisTarget = false, currentQuestionStart = null, fastAnswerCount = 0;
+  let echoAudioCtx = null, lastMilestoneNotified = -1, currentIdx = 0;
+  let userLat = null, userLng = null, map, userMarker, targetCircle, markers = [];
+  let arStream = null, titleClicks = 0;
+  let skippedThisTour = false;
+
+  const modeConfig = { walk:{radius:35}, bike:{radius:55}, car:{radius:85} };
+
+  const tourConfig = [
+    { id:0, start:1, end:15, et:"1–15 Tartu süda & Raekoda", en:"1–15 Tartu Heart & Town Hall" },
+    { id:1, start:16, end:30, et:"16–30 Toomemägi & Botaanikaaed", en:"16–30 Toome Hill & Botanical Garden" },
+    { id:2, start:31, end:45, et:"31–45 Emajõgi & Sillad", en:"31–45 Emajõgi & Bridges" },
+    { id:3, start:46, end:60, et:"46–60 Supilinn & Tähtvere", en:"46–60 Supilinn & Tähtvere" },
+    { id:4, start:61, end:75, et:"61–75 Karlova & Ropka", en:"61–75 Karlova & Ropka" },
+    { id:5, start:76, end:90, et:"76–90 Tammelinn & Maarjamõisa", en:"76–90 Tammelinn & Maarjamõisa" },
+    { id:6, start:91, end:105, et:"91–105 Raadi, ERM & Ülejõe", en:"91–105 Raadi, ERM & Ülejõe" },
+    { id:7, start:106, end:120, et:"106–120 Annelinn & Ihaste", en:"106–120 Annelinn & Ihaste" },
+    { id:8, start:121, end:135, et:"121–135 Vanalinn & Vaim", en:"121–135 Old Town & Spirit" },
+    { id:9, start:136, end:150, et:"136–150 Ümbruskond & Finaal", en:"136–150 Surroundings & Finale" }
+  ];
+
+  const achievementsConfig = [
+    { id:"first_echo", icon:"🥇", et:"Esimene samm", en:"First Step" },
+    { id:"streak_5", icon:"🔥", et:"5 järjest", en:"Streak x5" },
+    { id:"tour_done", icon:"🗺️", et:"Tuur läbitud", en:"Tour Complete" },
+    { id:"no_hints", icon:"🧠", et:"Ilma vihjeta", en:"No Hints" },
+    { id:"fast_5", icon:"⚡", et:"Kiirvastaja", en:"Quick Thinker" },
+    { id:"ten_right", icon:"✅", et:"10 õiget", en:"10 Correct" },
+    { id:"fifty_right", icon:"🌟", et:"50 õiget", en:"50 Correct" },
+    { id:"hundred_right", icon:"💯", et:"100 õiget", en:"100 Correct" },
+    { id:"all_150", icon:"👑", et:"150 täis!", en:"All 150!" },
+    { id:"car_detect", icon:"🚗", et:"Auto-detektiiv", en:"Car Detector" },
+    { id:"night_owl", icon:"🦉", et:"Öökull", en:"Night Owl" },
+    { id:"photo_taken", icon:"📷", et:"Pildistaja", en:"Photographer" },
+    { id:"tour_5", icon:"🎖️", et:"5 tuuri läbitud", en:"5 Tours Done" },
+    { id:"no_skip", icon:"💎", et:"Ilma vahelejätmiseta", en:"No Skipping" },
+    { id:"early_bird", icon:"🌅", et:"Hommikuvarblane", en:"Early Bird" }
+  ];
+
+  const uiText = {
+    et:{
+      title:"🤖 Tartu AI Giid", aiName:"Tartu AI Giid (Kaja)", aiOnline:"Valmis sinuga koos Tartut avastama",
+      welcomeMsg:"Tere! Mina olen sinu elav Tartu AI Giid. 👋 Minu eesmärk on viia sind läbi 150 põneva Tartu paiga (10 teematuuri × 15 kohta). Vali ülevalt teematuur ja vajuta 'Käivita GPS'!",
+      targetPrefix:"Sihtmärk: ", foundTag:" ✅", correctMsg:"🎉 Õige vastus! +50 punkti!", wrongMsg:"❌ Vale vastus, proovi uuesti!",
+      tourLabel:"🗺️ Vali teematuur (15 punkti):", achTitle:"🏅 Saavutused", sumTitle:"🏁 Tuur läbi!",
+      modeWalk:"🚶 Jalgsi", modeBike:"🚲 Ratas", modeCar:"🚗 Auto",
+      startBtn:"🧭 Käivita GPS", nearbyBtn:"📍 Avasta lähedal", photoBtn:"📷 Foto", friendsBtn:"👥 Sõbrad & Grupp", arBtn:"🕶️ AR", emergBtn:"🚨 Hädaabi", notifBtn:"🔔 Teavitused",
+      listenBtn:"🔔 Kuula kaja", hintBtn:"💡 Vihje (-20 p)", submitBtn:"Kinnita vastus", nextBtn:"Edasi järgmise paiga juurde ➡️",
+      resetBtn:"🗑️ Nulli progress", closeBtn:"Sulge", shareBtn:"📤 Jaga tulemust", langBtn:"🇬🇧 ENG",
+      friendsTitle:"👥 Sõbrad & Grupituur", addFriendPh:"Sõbra nimi...", addFriendBtn:"Lisa", createGroupBtn:"Loo kood", joinGroupBtn:"Ühine koodiga", groupPrefix:"GRUPP-KOOD: ",
+      arTitle:"🕶️ AR-vaade", arSnapBtn:"📸 Jäädvusta", adminTitle:"🔐 Admin paneel", adminUnlockBtn:"🔓 Ava kõik", adminScoreBtn:"+100 p", adminSimBtn:"⚡ Simuleeri", adminResetBtn:"🗑️ Nulli", adminExportBtn:"📤 Ekspordi", adminImportBtn:"📥 Impordi",
+      chatPh:"Küsi giidilt...", answerPh:"Sisesta oma vastus...", notifGranted:"🔔 Teavitused lubatud!", notifDenied:"🔔 Teavitused keelatud", photoSaved:"📷 Foto salvestatud!", photoErr:"📷 Kaamera pole saadaval", gpsNotActive:"Käivita enne GPS", gpsNotSupported:"GPS pole toetatud",
+      confReset:"Kas oled kindel, et soovid kogu progressi nullida?", confEmerg:"Kas soovid helistada hädaabinumbrile 112?",
+      chips:[ {l:"❓ Mis äpp?",q:"mis äpp see on"}, {l:"🧭 Kuhu edasi?",q:"kuhu edasi"}, {l:"🚻 WC",q:"wc"}, {l:"🚰 Vesi",q:"vesi"}, {l:"🚌 Buss",q:"buss"}, {l:"💡 Fakt",q:"fakt"} ]
+    },
+    en:{
+      title:"🤖 Tartu AI Guide", aiName:"Tartu AI Guide (Echo)", aiOnline:"Ready to explore Tartu with you",
+      welcomeMsg:"Hi! I am your live Tartu AI Guide. 👋 My goal is to guide you through 150 Tartu landmarks (10 themed tours × 15 stops). Pick a tour above and tap 'Start GPS'!",
+      targetPrefix:"Target: ", foundTag:" ✅", correctMsg:"🎉 Correct! +50 points!", wrongMsg:"❌ Wrong answer, try again!",
+      tourLabel:"🗺️ Choose themed tour (15 stops):", achTitle:"🏅 Achievements", sumTitle:"🏁 Tour Complete!",
+      modeWalk:"🚶 Walk", modeBike:"🚲 Bike", modeCar:"🚗 Car",
+      startBtn:"🧭 Start GPS", nearbyBtn:"📍 Explore Nearby", photoBtn:"📷 Photo", friendsBtn:"👥 Friends & Group", arBtn:"🕶️ AR", emergBtn:"🚨 Emergency", notifBtn:"🔔 Notifications",
+      listenBtn:"🔔 Play Echo", hintBtn:"💡 Hint (-20 p)", submitBtn:"Submit Answer", nextBtn:"Continue to next ➡️",
+      resetBtn:"🗑️ Reset Progress", closeBtn:"Close", shareBtn:"📤 Share Result", langBtn:"🇪🇪 EST",
+      friendsTitle:"👥 Friends & Group Tour", addFriendPh:"Friend's name...", addFriendBtn:"Add", createGroupBtn:"Create code", joinGroupBtn:"Join with code", groupPrefix:"GROUP CODE: ",
+      arTitle:"🕶️ AR View", arSnapBtn:"📸 Capture", adminTitle:"🔐 Admin Panel", adminUnlockBtn:"🔓 Unlock All", adminScoreBtn:"+100 p", adminSimBtn:"⚡ Simulate", adminResetBtn:"🗑️ Reset", adminExportBtn:"📤 Export", adminImportBtn:"📥 Import",
+      chatPh:"Ask guide...", answerPh:"Enter your answer...", notifGranted:"🔔 Notifications enabled!", notifDenied:"🔔 Notifications denied", photoSaved:"📷 Photo saved!", photoErr:"📷 Camera unavailable", gpsNotActive:"Start GPS first", gpsNotSupported:"GPS not supported",
+      confReset:"Are you sure you want to reset all progress?", confEmerg:"Call emergency number 112?",
+      chips:[ {l:"❓ What is this?",q:"what is this"}, {l:"🧭 Where next?",q:"where next"}, {l:"🚻 WC",q:"wc"}, {l:"🚰 Water",q:"water"}, {l:"🚌 Bus & bikes",q:"buss"}, {l:"💡 Tartu fact",q:"fakt"} ]
+    }
+  };
+
+  const funFacts = {
+    et:["Kas teadsid? Püssirohukelder on 11-meetrise laega maailma kõrgeima laega pubi (Guinnessi rekord)!","Tartu Viltune maja (5,8°) on kaldu rohkem kui Pisa torn (3,97°)!"],
+    en:["Did you know? Tartu's Gunpowder Cellar holds the Guinness World Record for the highest pub ceiling!","Tartu's Leaning House tilts at 5.8°—more than the Leaning Tower of Pisa!"]
+  };
+
+  const pedestrianOnlyIds = [1,2,4,9,10,11,12,13,14,15,16,20,23,26,29,33,51,69,70,72,74,84,86,95,96,121,122,123,124,125,126,127,128,129,130];
+
+  const echoes = [
+    {id:1,lat:58.3801,lng:26.7225,et:{title:"1. Raekoja purskkaev",story:"Mis ese kaitseb pronksist noori vihma eest?",hint:"Hoiad seda pea kohal.",answers:["vihmavari","vari"],fact:"📜 Püstitatud 1998."},en:{title:"1. Kissing Students Fountain",story:"What object shelters the bronze couple from rain?",hint:"You hold it over your head.",answers:["umbrella"],fact:"📜 Erected in 1998."}},
+    {id:2,lat:58.3802,lng:26.7219,et:{title:"2. Tartu Raekoda",story:"Mis värvi on hoone seinad?",hint:"Helepunakas toon.",answers:["roosa","punane"],fact:"📜 Valmis 1789."},en:{title:"2. Tartu Town Hall",story:"What color are the walls?",hint:"Light reddish.",answers:["pink","red"],fact:"📜 Completed in 1789."}},
+    {id:3,lat:58.3805,lng:26.7235,et:{title:"3. Viltune maja",story:"Mis asutus tegutseb siin täna?",hint:"Siin saab vaadata maale.",answers:["kunstimuuseum","muuseum"],fact:"📜 Ehitatud 1793, kalle 5,8°."},en:{title:"3. Leaning House",story:"What institution is inside today?",hint:"You can view paintings.",answers:["art museum","museum"],fact:"📜 Built in 1793, tilting 5.8°."}},
+    {id:4,lat:58.3805,lng:26.7253,et:{title:"4. Kaarsild",story:"Mis jõgi voolab silla alt läbi?",hint:"Eesti tuntuim sisejõgi.",answers:["emajõgi","emajõe"],fact:"📜 Valmis 1959."},en:{title:"4. Arch Bridge",story:"What river flows beneath it?",hint:"Mother River.",answers:["emajõgi","emajogi"],fact:"📜 Built in 1959."}},
+    {id:5,lat:58.3810,lng:26.7199,et:{title:"5. Ülikooli peahoone",story:"Mitu suurt valget sammast seisab ees?",hint:"Viie ja seitsme vahel.",answers:["kuus","6"],fact:"📜 Püstitatud 1804–1809."},en:{title:"5. University Main Building",story:"How many large white columns?",hint:"Between 5 and 7.",answers:["six","6"],fact:"📜 Built 1804–1809."}},
+    {id:6,lat:58.3814,lng:26.7194,et:{title:"6. Gustav II Adolf",story:"Mis riigi kuningas ta oli?",hint:"Naaberriik üle Läänemere.",answers:["rootsi"],fact:"📜 Asutas ülikooli 1632."},en:{title:"6. Gustav II Adolf",story:"Which country was he king of?",hint:"Across the Baltic.",answers:["sweden","swedish"],fact:"📜 Founded the university in 1632."}},
+    {id:7,lat:58.3826,lng:26.7201,et:{title:"7. Jaani kirik",story:"Mis materjal on põletatud savi kujukesed?",hint:"Itaaliakeelne sõna.",answers:["terrakota","savi"],fact:"📜 Esmamainitud 1323."},en:{title:"7. St. John's Church",story:"What material are the clay figurines?",hint:"Italian word for baked earth.",answers:["terracotta","clay"],fact:"📜 First mentioned in 1323."}},
+    {id:8,lat:58.3818,lng:26.7224,et:{title:"8. Linnaraamatukogu",story:"Mis kirjaniku nime kogu kannab?",hint:"Kirjutas 'Kevade'.",answers:["luts","lutsu"],fact:"📜 Asutati 1913."},en:{title:"8. City Library",story:"Which writer is it named after?",hint:"Wrote 'Spring'.",answers:["luts"],fact:"📜 Founded in 1913."}},
+    {id:9,lat:58.3799,lng:26.7198,et:{title:"9. Pirogovi plats",story:"Mis on selle pargimäe nimi?",hint:"Mägi, kus on tähetorn.",answers:["toomemägi","toome"],fact:"📜 Nimetatud kirurg Pirogovi järgi."},en:{title:"9. Pirogov Park",story:"What is this park hill called?",hint:"Cathedral Hill.",answers:["toomemägi","toome"],fact:"📜 Named after surgeon Pirogov."}},
+    {id:10,lat:58.3792,lng:26.7145,et:{title:"10. Inglisild",story:"Mida teeb puhkus jõududega?",hint:"Taastab või kulutab?",answers:["taastab"],fact:"📜 Valmis 1836."},en:{title:"10. Angel's Bridge",story:"What color is this wooden bridge?",hint:"Like snow.",answers:["white"],fact:"📜 Built in 1836."}},
+    {id:11,lat:58.3782,lng:26.7143,et:{title:"11. Kuradisild",story:"Mis värvi on see betoonsild?",hint:"Vastand valgele.",answers:["tume","hall","must"],fact:"📜 Püstitati 1913."},en:{title:"11. Devil's Bridge",story:"What color is this concrete bridge?",hint:"Opposite of white.",answers:["dark","grey","black"],fact:"📜 Erected in 1913."}},
+    {id:12,lat:58.3788,lng:26.7195,et:{title:"12. Tähetorn",story:"Mis värvi on hoone tipus olev kuppel?",hint:"Helevalge või hõbedane.",answers:["valge","hõbedane","hall"],fact:"📜 Valmis 1810."},en:{title:"12. Old Observatory",story:"What color is the rotating dome?",hint:"White or silver.",answers:["white","silver","grey"],fact:"📜 Completed in 1810."}},
+    {id:13,lat:58.3803,lng:26.7147,et:{title:"13. Toomkiriku varemed",story:"Kas kirikul on täna katus peal? (jah/ei)",hint:"Vaata üles!",answers:["ei"],fact:"📜 Ehitati 13.–16. sajandil."},en:{title:"13. Cathedral Ruins",story:"Does this church have a roof today? (yes/no)",hint:"Look up!",answers:["no"],fact:"📜 Built 13th–16th century."}},
+    {id:14,lat:58.3795,lng:26.7163,et:{title:"14. Musumägi",story:"Mis muistne kivi asub tipus?",hint:"Andide toomise koht.",answers:["ohvrikivi","kivi"],fact:"📜 Muistne ohvrikivi."},en:{title:"14. Kissing Hill",story:"What ancient sacred object sits at its top?",hint:"Sacrificial stone.",answers:["stone","ohvrikivi"],fact:"📜 Ancient sacrificial stone."}},
+    {id:15,lat:58.3798,lng:26.7176,et:{title:"15. Petersoni kuju",story:"Mis ese on tal paremas käes?",hint:"Rännumehe toetuspuu.",answers:["kepp","sau"],fact:"📜 Monument püstitati 1983."},en:{title:"15. Peterson Statue",story:"What is he holding in his right hand?",hint:"Walking stick.",answers:["stick","cane"],fact:"📜 Erected in 1983."}},
+    {id:16,lat:58.3790,lng:26.7165,et:{title:"16. Baeri kuju",story:"Millega pesevad tudengid tema pead?",hint:"Pidulik kihisev jook.",answers:["vahuvein","šampanja"],fact:"📜 Monument avati 1886."},en:{title:"16. Baer Statue",story:"What do students wash his head with?",hint:"Sparkling drink.",answers:["sparkling wine","champagne"],fact:"📜 Unveiled in 1886."}},
+    {id:17,lat:58.3781,lng:26.7169,et:{title:"17. Vana Anatoomikum",story:"Mis värvi on hoone seinad?",hint:"Päikeseline toon.",answers:["kollane","helekollane"],fact:"📜 Valmis 1805/1827."},en:{title:"17. Old Anatomical Theatre",story:"What color are its walls?",hint:"Sunny color.",answers:["yellow","light yellow"],fact:"📜 Completed 1805/1827."}},
+    {id:18,lat:58.3785,lng:26.7155,et:{title:"18. Riigikohus",story:"Mis tänaval see asub?",hint:"Kindluse/lossi tänav.",answers:["lossi"],fact:"📜 Riigikohus alates 1993."},en:{title:"18. Supreme Court",story:"What street is it on?",hint:"Castle Street.",answers:["lossi","castle"],fact:"📜 Supreme Court since 1993."}},
+    {id:19,lat:58.3789,lng:26.7180,et:{title:"19. Püssirohukelder",story:"Mis tänaval on sissepääs?",hint:"Sama mis Riigikohtul.",answers:["lossi"],fact:"📜 Rajati 1768–1778."},en:{title:"19. Gunpowder Cellar",story:"Which street is the entrance on?",hint:"Same as Supreme Court.",answers:["lossi"],fact:"📜 Built 1768–1778."}},
+    {id:20,lat:58.3846,lng:26.7212,et:{title:"20. Botaanikaaed",story:"Mis tänav kulgeb aia eest mööda?",hint:"Vastand kitsale.",answers:["lai","laia"],fact:"📜 Asutatud 1803."},en:{title:"20. Botanical Garden",story:"What street passes the entrance?",hint:"Wide Street.",answers:["lai","wide"],fact:"📜 Founded in 1803."}},
+    {id:21,lat:58.3854,lng:26.7235,et:{title:"21. Kroonuaia sild",story:"Mis on silla lääneotsas oleva linnaosa nimi?",hint:"Herne, Kartuli, Oa.",answers:["supilinn","supilinna"],fact:"📜 Sild valmis 1996."},en:{title:"21. Kroonuaia Bridge",story:"What is the wooden district at its west end?",hint:"Soup Town.",answers:["supilinn","soup town"],fact:"📜 Completed in 1996."}},
+    {id:22,lat:58.3832,lng:26.7248,et:{title:"22. Vabadussild",story:"Mis värvi on teraskaared?",hint:"Lume värvi.",answers:["valge","valged"],fact:"📜 Avati 2009."},en:{title:"22. Freedom Bridge",story:"What color are its steel arches?",hint:"Snow color.",answers:["white"],fact:"📜 Opened in 2009."}},
+    {id:23,lat:58.3822,lng:26.7255,et:{title:"23. Kalevipoja monument",story:"Mis relvale ta toetub?",hint:"Kangelase terariist.",answers:["mõõk","mõõgale"],fact:"📜 Avati 1933, taastati 2003."},en:{title:"23. Kalevipoeg Monument",story:"What weapon does he lean on?",hint:"Knight's blade.",answers:["sword"],fact:"📜 Unveiled 1933, restored 2003."}},
+    {id:24,lat:58.3812,lng:26.7268,et:{title:"24. Emajõe kallas (Atlantis)",story:"Mis sild asub kohe maja kõrval?",hint:"Jalakäijate kaarsild.",answers:["kaarsild","kaarsilla"],fact:"📜 Restoran 'Kaunas' 1969."},en:{title:"24. Emajõgi Riverside",story:"Which bridge is right next to it?",hint:"Arch Bridge.",answers:["kaarsild","arch bridge"],fact:"📜 Built 1969 as restaurant Kaunas."}},
+    {id:25,lat:58.3784,lng:26.7278,et:{title:"25. Turuhoone",story:"Mis loom on pronksist skulptuur?",hint:"Rõngassabaga koduloom.",answers:["siga","pronkssiga"],fact:"📜 Valmis 1938."},en:{title:"25. Market Hall",story:"What animal is the bronze statue?",hint:"Curly-tailed farm animal.",answers:["pig","bronze pig"],fact:"📜 Completed in 1938."}},
+    {id:26,lat:58.3879,lng:26.7176,et:{title:"26. Supilinna kiik",story:"Mis köögivilja nime kannab tänav?",hint:"Mugul (k-tähega).",answers:["kartuli","kartul"],fact:"📜 Kiigeplats on kogukonna süda."},en:{title:"26. Supilinn Swing",story:"What vegetable is the street named after?",hint:"French fries (Kartuli).",answers:["potato","kartuli"],fact:"📜 Community heart of Supilinn."}},
+    {id:27,lat:58.3868,lng:26.7165,et:{title:"27. Herne pood",story:"Mis värvi on poehoone puitvooder?",hint:"Päikeseline toon.",answers:["kollane","helekollane"],fact:"📜 Üks vanimaid väikepoode."},en:{title:"27. Herne Shop",story:"What color is its wooden facade?",hint:"Sunny color.",answers:["yellow","light yellow"],fact:"📜 One of oldest corner shops."}},
+    {id:28,lat:58.3934,lng:26.7155,et:{title:"28. Emajõe vabaujula",story:"Mis nime kannab suur veekeskus Turu tänaval?",hint:"Algab a-tähega.",answers:["aura"],fact:"📜 Loodi 1920. aastatel."},en:{title:"28. Public Beach",story:"What is the indoor water park called?",hint:"Starts with A.",answers:["aura"],fact:"📜 Established in 1920s."}},
+    {id:29,lat:58.3958,lng:26.7042,et:{title:"29. Tähtvere dendropark",story:"Mis spordialaga tegeletakse talvel?",hint:"Kepp ja kaks pikka lauda.",answers:["suusatamine","murdmaasuusatamine"],fact:"📜 Üle 200 liigi."},en:{title:"29. Tähtvere Dendropark",story:"What winter sport is practiced here?",hint:"Poles and skis.",answers:["skiing","cross-country skiing"],fact:"📜 Over 200 species."}},
+    {id:30,lat:58.3916,lng:26.7052,et:{title:"30. Tartu Laululava",story:"Mis värvi on hiiglaslik kaar?",hint:"Lume värvi.",answers:["valge"],fact:"📜 Valmis 1994."},en:{title:"30. Song Festival Grounds",story:"What color is the huge arch?",hint:"Snow color.",answers:["white"],fact:"📜 Completed in 1994."}},
+    {id:31,lat:58.3924,lng:26.6946,et:{title:"31. Maaülikool",story:"Mis kirjaniku nime kannab tänav?",hint:"Kalevipoja koostaja.",answers:["kreutzwaldi"],fact:"📜 Asutati 1951."},en:{title:"31. Life Sciences University",story:"Which writer is the street named after?",hint:"Compiler of Kalevipoeg.",answers:["kreutzwaldi"],fact:"📜 Established 1951."}},
+    {id:32,lat:58.3894,lng:26.7031,et:{title:"32. Tähtvere mõis",story:"Mis värvi on hoone seinad?",hint:"Hele toon.",answers:["valge","kollakas"],fact:"📜 Valmis 1910."},en:{title:"32. Tähtvere Manor",story:"What color are its walls?",hint:"Light shade.",answers:["white","cream","yellow"],fact:"📜 Completed in 1910."}},
+    {id:33,lat:58.3785,lng:26.7118,et:{title:"33. Kassitoome org",story:"Mida lapsed talvel kõige rohkem teevad?",hint:"Mäest alla.",answers:["kelgutavad","kelgutamine"],fact:"📜 Endine karjäär."},en:{title:"33. Kassitoome Valley",story:"What do kids love doing in winter snow?",hint:"Sliding down slopes.",answers:["sledding","tobogganing"],fact:"📜 Former sand pit."}},
+    {id:34,lat:58.3788,lng:26.7082,et:{title:"34. EÜS maja",story:"Mis on rahvuslipu ülemine värv?",hint:"Taeva värv.",answers:["sinine"],fact:"📜 Valmis 1902."},en:{title:"34. Students' Society House",story:"What is the top color of the flag?",hint:"Sky color.",answers:["blue"],fact:"📜 Completed in 1902."}},
+    {id:35,lat:58.3781,lng:26.7073,et:{title:"35. Miina Härma Gümnaasium",story:"Mis materjalist on punakad seinad?",hint:"Põletatud kivid.",answers:["tellis","tellistest"],fact:"📜 Asutati 1906."},en:{title:"35. Miina Härma Gymnasium",story:"What material are the reddish walls?",hint:"Baked clay blocks.",answers:["brick","bricks"],fact:"📜 Founded in 1906."}},
+    {id:36,lat:58.3768,lng:26.7088,et:{title:"36. Karu park",story:"Mis kahe tänava nurgal see asub?",hint:"Näituse või Kuperjanovi.",answers:["näituse","kuperjanovi"],fact:"📜 Rajati 20. sajandi alguses."},en:{title:"36. Bear Park",story:"Name one of the two streets on its corner.",hint:"Näituse or Kuperjanovi.",answers:["näituse","kuperjanovi"],fact:"📜 Created early 20th c."}},
+    {id:37,lat:58.3738,lng:26.7066,et:{title:"37. Raudteejaam",story:"Mis tänava ääres see asub?",hint:"Jaamahoone (v-tähega).",answers:["vaksali"],fact:"📜 Valmis 1876."},en:{title:"37. Railway Station",story:"What street is it on?",hint:"Old word for station.",answers:["vaksali"],fact:"📜 Completed in 1876."}},
+    {id:38,lat:58.3704,lng:26.7155,et:{title:"38. Aparaaditehas",story:"Mis puu vilja nime kannab tänav?",hint:"Okkaline koor (k-tähega).",answers:["kastani"],fact:"📜 Endine salajane tehas."},en:{title:"38. Widget Factory",story:"What nut/tree is the street named after?",hint:"Chestnut.",answers:["chestnut","kastani"],fact:"📜 Former secret factory."}},
+    {id:39,lat:58.3765,lng:26.7238,et:{title:"39. Vanemuise suur maja",story:"Kelle järgi on teater nime saanud?",hint:"Muistne laulujumal.",answers:["vanemuine","vanemuise"],fact:"📜 Teater sündis 1870."},en:{title:"39. Vanemuine Theatre",story:"Who is the theatre named after?",hint:"Ancient song god.",answers:["vanemuine"],fact:"📜 Born in 1870."}},
+    {id:40,lat:58.3733,lng:26.7185,et:{title:"40. Vanemuise väike maja",story:"Mis värvi on hoone seinad?",hint:"Punakas toon.",answers:["punane","punakas","roosa"],fact:"📜 Valmis 1918."},en:{title:"40. Vanemuine Small Building",story:"What color are its walls?",hint:"Reddish shade.",answers:["red","pink"],fact:"📜 Completed in 1918."}},
+    {id:41,lat:58.3746,lng:26.7212,et:{title:"41. Kirjanduse Maja",story:"Mis elukutse esindajad siin kogunevad?",hint:"Kirjutavad raamatuid.",answers:["kirjanikud","luuletajad"],fact:"📜 Kirjanike Liidu Tartu osakond."},en:{title:"41. House of Literature",story:"What profession gathers here?",hint:"Write books.",answers:["writers","poets"],fact:"📜 Writers' Union Tartu branch."}},
+    {id:42,lat:58.3768,lng:26.7205,et:{title:"42. Ülikooli raamatukogu",story:"Mis purskab raamatukogu ees?",hint:"Läbipaistev vedelik.",answers:["vesi"],fact:"📜 Avati 1982."},en:{title:"42. University Library",story:"What flows in the fountain in front?",hint:"Clear liquid.",answers:["water"],fact:"📜 Opened in 1982."}},
+    {id:43,lat:58.3792,lng:26.7214,et:{title:"43. Kahe kirjaniku skulptuur",story:"Mis on nende ühine perekonnanimi?",hint:"Vilde ja Wilde.",answers:["wilde","vilde"],fact:"📜 Avati 1999."},en:{title:"43. Two Writers Statue",story:"What is their shared-sounding surname?",hint:"Vilde and Wilde.",answers:["wilde","vilde"],fact:"📜 Unveiled in 1999."}},
+    {id:44,lat:58.3788,lng:26.7228,et:{title:"44. Barclay de Tolly",story:"Mis tänava ääres park asub?",hint:"Viib ülikooli ette.",answers:["ülikooli"],fact:"📜 Avati 1849."},en:{title:"44. Barclay de Tolly Monument",story:"What street runs past it?",hint:"University Street.",answers:["ülikooli","university"],fact:"📜 Unveiled in 1849."}},
+    {id:45,lat:58.3804,lng:26.7248,et:{title:"45. Kivisilla makett",story:"Mis materjalist oli ajalooline sild?",hint:"Kõva looduslik materjal.",answers:["kivi","graniit"],fact:"📜 Valmis 1784."},en:{title:"45. Stone Bridge Model",story:"What material was the original bridge?",hint:"Hard natural material.",answers:["stone","granite"],fact:"📜 Built in 1784."}},
+    {id:46,lat:58.3782,lng:26.7258,et:{title:"46. Tartu Kaubamaja",story:"Mis nime kannab kõrval kulgev allee?",hint:"K-tähega (Küüni).",answers:["küüni"],fact:"📜 Avati 2005."},en:{title:"46. Tartu Kaubamaja",story:"What is the pedestrian promenade next to it?",hint:"Starts with K.",answers:["küüni","kuuni"],fact:"📜 Opened in 2005."}},
+    {id:47,lat:58.3785,lng:26.7239,et:{title:"47. Jaan Tõnissoni monument",story:"Mis ajalehe toimetus on tema taga?",hint:"Eesti vanim päevaleht.",answers:["postimees","postimehe"],fact:"📜 Avati 2001."},en:{title:"47. Jaan Tõnisson Monument",story:"Which newspaper office is behind him?",hint:"Postman.",answers:["postimees","postman"],fact:"📜 Unveiled in 2001."}},
+    {id:48,lat:58.3768,lng:26.7336,et:{title:"48. Ahhaa Teaduskeskus",story:"Mis värvi on katusel olev kuppel?",hint:"Metalli värvi.",answers:["hõbedane","hall","valge"],fact:"📜 Avati 2011."},en:{title:"48. AHHAA Science Centre",story:"What color is the giant dome?",hint:"Metallic shade.",answers:["silver","grey","white"],fact:"📜 Opened in 2011."}},
+    {id:49,lat:58.3755,lng:26.7345,et:{title:"49. Aura Veekeskus",story:"Mis spordialaga basseinides tegeletakse?",hint:"Veepinnal liikumine.",answers:["ujumine"],fact:"📜 Avati 2001."},en:{title:"49. Aura Water Park",story:"What sport is practiced in the pools?",hint:"Moving through water.",answers:["swimming"],fact:"📜 Opened in 2001."}},
+    {id:50,lat:58.3748,lng:26.7368,et:{title:"50. Tigutorn",story:"Mitu korrust on sellel hoonel?",hint:"20–25 vahel (23).",answers:["23","kakskümmend kolm"],fact:"📜 Valmis 2008."},en:{title:"50. Snail Tower",story:"How many floors does it have?",hint:"Between 20 and 25.",answers:["23","twenty-three"],fact:"📜 Completed in 2008."}},
+    {id:51,lat:58.3772,lng:26.7318,et:{title:"51. Turusild",story:"Kas autod tohivad üle sõita? (jah/ei)",hint:"Jalakäijatele ja ratturitele.",answers:["ei"],fact:"📜 Avati 2003."},en:{title:"51. Market Footbridge",story:"Are cars allowed to drive across? (yes/no)",hint:"Pedestrians and cyclists only.",answers:["no"],fact:"📜 Opened in 2003."}},
+    {id:52,lat:58.3688,lng:26.7322,et:{title:"52. Karlova mõis",story:"Mis värvi on mõisa seinad?",hint:"Kollakas/hele.",answers:["kollane","helekollane","valge"],fact:"📜 Rajati 1793."},en:{title:"52. Karlova Manor",story:"What color are its walls?",hint:"Yellowish/light.",answers:["yellow","white"],fact:"📜 Established 1793."}},
+    {id:53,lat:58.3682,lng:26.7275,et:{title:"53. Eha ja Tähe nurk",story:"Mis linnaosas sa viibid?",hint:"Puitmajad ja kassid.",answers:["karlova","karlovas"],fact:"📜 Karlova on puumajade linnaosa."},en:{title:"53. Eha & Tähe Corner",story:"Which district are you in?",hint:"Famous for wooden houses.",answers:["karlova"],fact:"📜 Wooden-house district."}},
+    {id:54,lat:58.3675,lng:26.7268,et:{title:"54. Kõrgem Kunstikool Pallas",story:"Mis eriala tudengid õpivad?",hint:"Maalimine ja skulptuur.",answers:["kunst","kunsti"],fact:"📜 Asutati 1919."},en:{title:"54. Pallas Art School",story:"What subject do students study?",hint:"Painting and sculpture.",answers:["art","arts"],fact:"📜 Founded in 1919."}},
+    {id:55,lat:58.3685,lng:26.7425,et:{title:"55. Karlova sadam",story:"Mis metslooma nime kannab tänav?",hint:"Kaval loom.",answers:["rebane","rebase"],fact:"📜 Sadam avati 2014."},en:{title:"55. Karlova Harbour",story:"What forest animal is the street named after?",hint:"Fox.",answers:["fox","rebane"],fact:"📜 Opened in 2014."}},
+    {id:56,lat:58.3712,lng:26.7485,et:{title:"56. Sõpruse sild",story:"Kas see on Tartu pikim või lühim sild?",hint:"Üle 480 m.",answers:["pikim","kõige pikem"],fact:"📜 Valmis 1981, 488,2 m."},en:{title:"56. Friendship Bridge",story:"Is this Tartu's longest or shortest bridge?",hint:"Over 480 m.",answers:["longest"],fact:"📜 Completed in 1981, 488.2 m."}},
+    {id:57,lat:58.3622,lng:26.7285,et:{title:"57. Forseliuse park",story:"Mis tänav kulgeb pargi eest?",hint:"Läbib Karlovat (Tähe).",answers:["tähe"],fact:"📜 Esimene rahvakooliõpetajate seminar."},en:{title:"57. Forselius Park",story:"Which street runs past it?",hint:"Star Street (Tähe).",answers:["tähe","tahe","star"],fact:"📜 First teacher seminary."}},
+    {id:58,lat:58.3545,lng:26.7315,et:{title:"58. Ropka mõis",story:"Mis linnaosas see asub?",hint:"Tartu lõunaosa (r-tähega).",answers:["ropka","ropkas"],fact:"📜 Esmamainitud 15. sajandil."},en:{title:"58. Ropka Manor",story:"Which district is it in?",hint:"Starts with R.",answers:["ropka"],fact:"📜 First mentioned in 15th c."}},
+    {id:59,lat:58.3698,lng:26.7128,et:{title:"59. Pauluse kirik",story:"Mis suurtänava ääres see asub?",hint:"Läti pealinna nimi.",answers:["riia"],fact:"📜 Pühitseti 1917."},en:{title:"59. St. Paul's Church",story:"What major street is it on?",hint:"Latvia's capital.",answers:["riia","riga"],fact:"📜 Consecrated in 1917."}},
+    {id:60,lat:58.3665,lng:26.7015,et:{title:"60. Kirjaniku majamuuseum",story:"Mis oli kirjaniku eesnimi?",hint:"Oskar või Anton?",answers:["oskar"],fact:"📜 Oskar Luts elas siin 1936–1953."},en:{title:"60. Oskar Luts House Museum",story:"What was the writer's first name?",hint:"Starts with O.",answers:["oskar"],fact:"📜 Lived here 1936–1953."}},
+    {id:61,lat:58.3635,lng:26.7065,et:{title:"61. Tamme staadion",story:"Mis linnaosas see asub?",hint:"Tammedest tulnud nimi.",answers:["tammelinn","tammelinnas"],fact:"📜 Avati 1932."},en:{title:"61. Tamme Stadium",story:"Which district is it in?",hint:"Oak Town.",answers:["tammelinn","oak town"],fact:"📜 Opened in 1932."}},
+    {id:62,lat:58.3612,lng:26.7025,et:{title:"62. Tamme puiestee",story:"Mis puud kasvavad alleel?",hint:"Tõrudega puud.",answers:["tammed","tamm"],fact:"📜 Aedlinna planeerimine 1920."},en:{title:"62. Tamme Avenue",story:"What kind of trees grow here?",hint:"Produce acorns.",answers:["oak","oaks"],fact:"📜 Garden suburb laid out in 1920s."}},
+    {id:63,lat:58.3695,lng:26.7035,et:{title:"63. Vaksali park",story:"Mis sõiduk liigub pargi kõrval rööbastel?",hint:"Vagunid veduri taga.",answers:["rong","rongid"],fact:"📜 Pargiala raudtee ääres."},en:{title:"63. Vaksali Park",story:"What vehicle runs on tracks next to it?",hint:"Carriages and locomotive.",answers:["train","trains"],fact:"📜 Green buffer beside railway."}},
+    {id:64,lat:58.3688,lng:26.6935,et:{title:"64. Kliinikum",story:"Mis elukutse nime kannab tänav?",hint:"Mööblit teeb puust (p-tähega).",answers:["puusepa"],fact:"📜 Maarjamõisa meditsiinilinnak."},en:{title:"64. University Hospital",story:"What profession is the street named after?",hint:"Carpenter.",answers:["carpenter","puusepa"],fact:"📜 Maarjamõisa medical campus."}},
+    {id:65,lat:58.3665,lng:26.6885,et:{title:"65. Physicum",story:"Mis loodusteadust uuritakse?",hint:"Aatomid ja energia.",answers:["füüsika","füüsikat"],fact:"📜 Avati 2014."},en:{title:"65. Physicum",story:"What natural science is researched here?",hint:"Atoms and energy.",answers:["physics"],fact:"📜 Opened in 2014."}},
+    {id:66,lat:58.3662,lng:26.6915,et:{title:"66. Chemicum",story:"Mis loodusteadust uuritakse?",hint:"Ained ja reaktsioonid.",answers:["keemia","keemiat"],fact:"📜 Avati 2009."},en:{title:"66. Chemicum",story:"What natural science is studied here?",hint:"Elements and reactions.",answers:["chemistry"],fact:"📜 Opened in 2009."}},
+    {id:67,lat:58.3578,lng:26.6785,et:{title:"67. Lõunakeskus",story:"Mis spordiala saab keskuses jääl harrastada?",hint:"Teradega saapad.",answers:["uisutamine","jäähoki"],fact:"📜 Avati 2001."},en:{title:"67. Lõunakeskus",story:"What ice sport can you do inside?",hint:"Boots with blades.",answers:["skating","hockey"],fact:"📜 Opened in 2001."}},
+    {id:68,lat:58.3695,lng:26.6875,et:{title:"68. Maarjamõisa mõis",story:"Mis tänava ääres see asub?",hint:"Sama mis kliinikul.",answers:["puusepa"],fact:"📜 Rajati 17. sajandil."},en:{title:"68. Maarjamõisa Manor",story:"What street is it on?",hint:"Same as hospital.",answers:["puusepa"],fact:"📜 Founded in 17th c."}},
+    {id:69,lat:58.3618,lng:26.6865,et:{title:"69. Raja park",story:"Mille jaoks on valgustatud ringtee?",hint:"Jooksmine ja kõndimine.",answers:["terviserada","jooksmine","sport"],fact:"📜 Populaarne tervisespordi koht."},en:{title:"69. Raja Park",story:"What is its illuminated loop used for?",hint:"Running and walking.",answers:["running","health trail"],fact:"📜 Popular fitness park."}},
+    {id:70,lat:58.3635,lng:26.6825,et:{title:"70. Sanatooriumi park",story:"Mis suurtänava ääres park asub?",hint:"Läti pealinna nimi.",answers:["riia"],fact:"📜 Ümbritseb sanatooriumi."},en:{title:"70. Sanatorium Park",story:"Which major avenue runs past it?",hint:"Latvia's capital.",answers:["riia","riga"],fact:"📜 Surrounds historic sanatorium."}},
+    {id:71,lat:58.3958,lng:26.7455,et:{title:"71. ERM",story:"Mis linnaosas see asub?",hint:"Tartu põhjaosa (r-tähega).",answers:["raadi","raadil"],fact:"📜 Avati 2016."},en:{title:"71. ERM",story:"Which district is it in?",hint:"Northern Tartu (Raadi).",answers:["raadi"],fact:"📜 Opened in 2016."}},
+    {id:72,lat:58.3965,lng:26.7415,et:{title:"72. Raadi mõisapark",story:"Mis veekogu on pargi keskel?",hint:"Seisev vesi (j-tähega).",answers:["järv","raadi järv"],fact:"📜 Kuulus Liphartidele."},en:{title:"72. Raadi Manor Park",story:"What body of water is in the center?",hint:"Inland water.",answers:["lake","pond"],fact:"📜 Owned by Liphart family."}},
+    {id:73,lat:58.3948,lng:26.7475,et:{title:"73. Tagurpidi Maja",story:"Mis osa majast puudutab maad?",hint:"Tavaliselt kõige ülemine.",answers:["katus"],fact:"📜 Avati 2017."},en:{title:"73. Upside Down House",story:"Which part touches the ground?",hint:"Usually the top part.",answers:["roof"],fact:"📜 Opened in 2017."}},
+    {id:74,lat:58.3922,lng:26.7365,et:{title:"74. Seikluspark",story:"Kus kõrgel kulgevad ronimisrajad?",hint:"Roheliste lehtedega.",answers:["puude","puude otsas","puudel"],fact:"📜 Õhuradasid ja õhusõit."},en:{title:"74. Adventure Park",story:"Where high up are the climbing courses?",hint:"Tall green plants.",answers:["trees","treetops"],fact:"📜 Aerial courses and zip-line."}},
+    {id:75,lat:58.3895,lng:26.7295,et:{title:"75. Peetri kirik",story:"Mis värvi tellistest on kirik?",hint:"Tuli või maasikas.",answers:["punane","punastest"],fact:"📜 Pühitseti 1884."},en:{title:"75. St. Peter's Church",story:"What color bricks is it built from?",hint:"Fire or strawberry.",answers:["red"],fact:"📜 Consecrated in 1884."}},
+    {id:76,lat:58.3878,lng:26.7335,et:{title:"76. Laulupeomuuseum",story:"Mis üritus sündis siin 1869?",hint:"Tuhanded lauljad.",answers:["laulupidu","üldlaulupidu"],fact:"📜 Esimene üldlaulupidu."},en:{title:"76. Song Celebration Museum",story:"What event was born here in 1869?",hint:"Thousands of singers.",answers:["song festival"],fact:"📜 First nationwide Song Celebration."}},
+    {id:77,lat:58.3855,lng:26.7252,et:{title:"77. Delta keskus",story:"Mis geomeetrilise kujuga on hoone pealtvaates?",hint:"Kolme nurgaga.",answers:["kolmnurk","kolmnurkne"],fact:"📜 Avati 2020."},en:{title:"77. Delta Centre",story:"What geometric shape is the building from above?",hint:"Three-sided shape.",answers:["triangle","triangular"],fact:"📜 Opened in 2020."}},
+    {id:78,lat:58.3885,lng:26.7235,et:{title:"78. Ülikooli Spordihoone",story:"Mis veega seotud nime kannab tänav?",hint:"Koht ujumiseks.",answers:["ujula"],fact:"📜 Kodusaal korvpalluritele."},en:{title:"78. Sports Hall",story:"What water-related name does its street carry?",hint:"Swimming pool.",answers:["ujula","swimming pool"],fact:"📜 Home arena for basketball."}},
+    {id:79,lat:58.3935,lng:26.7215,et:{title:"79. Lodjakoda",story:"Kuidas nimetatakse vanu Peipsi kaubalaevu?",hint:"Üks lodi, mitu...",answers:["lodjad","lodi"],fact:"📜 Taaselustas lodjaehitust."},en:{title:"79. Barge Hall",story:"What are these traditional cargo barges called?",hint:"One lodi, two...",answers:["barge","barges"],fact:"📜 Revived wooden barge building."}},
+    {id:80,lat:58.3828,lng:26.7315,et:{title:"80. Raatuse ja Narva mnt nurk",story:"Mis linnaosas sa asud?",hint:"Teisel pool jõge.",answers:["ülejõe","ülejõel"],fact:"📜 Üks vanimaid eeslinnu."},en:{title:"80. Raatuse & Narva Corner",story:"Which district are you in?",hint:"Across the river.",answers:["ülejõe","ulejoe"],fact:"📜 One of oldest suburbs."}},
+    {id:81,lat:58.3745,lng:26.7435,et:{title:"81. Anne kanal",story:"Kas see on looduslik või tehisjärv?",hint:"Looduslik või tehis?",answers:["tehisjärv","kanal"],fact:"📜 Kaevati 1960. aastatel."},en:{title:"81. Anne Canal",story:"Is it a natural lake or artificial canal?",hint:"Natural or artificial?",answers:["artificial","canal"],fact:"📜 Dug in the 1960s."}},
+    {id:82,lat:58.3718,lng:26.7465,et:{title:"82. Eedeni keskus",story:"Mis on selle kõrval oleva pika silla nimi?",hint:"Sõpruse või Kaarsild?",answers:["sõpruse","sõpruse sild"],fact:"📜 Avati 2003."},en:{title:"82. Eeden Centre",story:"What is the long bridge next to it called?",hint:"Friendship Bridge.",answers:["sõpruse","friendship"],fact:"📜 Opened in 2003."}},
+    {id:83,lat:58.3748,lng:26.7565,et:{title:"83. Annelinna raamatukogu",story:"Mis Leedu linna nime kannab puiestee?",hint:"Vilnius või Kaunas?",answers:["kaunase","kaunas"],fact:"📜 Kaunase puiesteel."},en:{title:"83. Annelinn Library",story:"Which Lithuanian city is the avenue named after?",hint:"Vilnius or Kaunas?",answers:["kaunas","kaunase"],fact:"📜 On Kaunase Avenue."}},
+    {id:84,lat:58.3765,lng:26.7625,et:{title:"84. Annelinna kergliiklustee",story:"Kas tee on autodele või jalakäijatele?",hint:"Autodele või jalakäijatele?",answers:["jalakäijatele","ratturitele"],fact:"📜 Ühendab kvartaleid keskusega."},en:{title:"84. Annelinn Promenade",story:"Is it for cars or pedestrians?",hint:"Cars or pedestrians?",answers:["pedestrians","cyclists"],fact:"📜 Car-free green corridor."}},
+    {id:85,lat:58.3742,lng:26.7745,et:{title:"85. Mõisavahe park",story:"Mis linnaosa see on?",hint:"Suurim paneelmajade piirkond.",answers:["annelinn","annelinnas"],fact:"📜 Ehitatud 1970. aastatel."},en:{title:"85. Mõisavahe Park",story:"What is this district called?",hint:"Starts with A.",answers:["annelinn"],fact:"📜 Built in 1970s."}},
+    {id:86,lat:58.3565,lng:26.7725,et:{title:"86. Ihaste mets",story:"Mis okaspuud kasvavad siin kõige rohkem?",hint:"Pikkade okastega (m-tähega).",answers:["männid","mänd"],fact:"📜 Looduslik männik."},en:{title:"86. Ihaste Forest",story:"What evergreen trees grow here most?",hint:"Long needles (Pine).",answers:["pine","pines"],fact:"📜 Natural pine woodland."}},
+    {id:87,lat:58.3485,lng:26.7615,et:{title:"87. Ihaste sild",story:"Mis jõgi voolab silla alt läbi?",hint:"Eesti suurim sisejõgi.",answers:["emajõgi","emajõe"],fact:"📜 Avati 2015."},en:{title:"87. Ihaste Bridge",story:"What river flows beneath it?",hint:"Estonia's famous inland river.",answers:["emajõgi","emajogi"],fact:"📜 Opened in 2015."}},
+    {id:88,lat:58.3712,lng:26.7335,et:{title:"88. Püha Aleksandri kirik",story:"Mis köögivilja kuju meenutavad kuplid?",hint:"Paneb silmad kipitama.",answers:["sibul","sibula"],fact:"📜 Pühitseti 1918."},en:{title:"88. St. Alexander's Church",story:"What vegetable do its domes resemble?",hint:"Makes eyes water.",answers:["onion","onions"],fact:"📜 Consecrated in 1918."}},
+    {id:89,lat:58.3765,lng:26.7125,et:{title:"89. Maarja kirik",story:"Mis tänava ääres see asub?",hint:"P-tähega (Pepleri).",answers:["pepleri"],fact:"📜 Valmis 1842."},en:{title:"89. St. Mary's Church",story:"What street is it on?",hint:"Starts with P.",answers:["pepleri"],fact:"📜 Built in 1842."}},
+    {id:90,lat:58.3735,lng:26.7165,et:{title:"90. KGB kongide muuseum",story:"Kus asusid vangikongid? (pööningul/keldris)",hint:"Maa-alune korrus.",answers:["keldris","kelder"],fact:"📜 NKVD/KGB vangla."},en:{title:"90. KGB Cells Museum",story:"Where were the prison cells? (attic/basement)",hint:"Underground floor.",answers:["basement","cellar"],fact:"📜 NKVD/KGB prison."}},
+    {id:91,lat:58.3745,lng:26.7185,et:{title:"91. Balti Kaitsekolledž",story:"Mis suurtänava ääres see asub?",hint:"Riia või Ülikooli?",answers:["riia"],fact:"📜 Alates 1999."},en:{title:"91. Baltic Defence College",story:"What major avenue is it on?",hint:"Riia or Ülikooli?",answers:["riia","riga"],fact:"📜 Since 1999."}},
+    {id:92,lat:58.3742,lng:26.7235,et:{title:"92. Tartu Loodusmaja",story:"Mis taimeosa nime kannab tänav?",hint:"Roosi õis (l-tähega).",answers:["lille"],fact:"📜 Valmis 2013."},en:{title:"92. Tartu Nature House",story:"What plant part is the street named after?",hint:"Flower (Lille).",answers:["flower","lille"],fact:"📜 Opened in 2013."}},
+    {id:93,lat:58.3732,lng:26.7255,et:{title:"93. Kalevi tänava park",story:"Mis oli Kalevipoja isa nimi?",hint:"Sama mis tänaval.",answers:["kalev","kalevi"],fact:"📜 Piiril Karlova ja kesklinna vahel."},en:{title:"93. Kalevi Street Park",story:"Who was Kalevipoeg's father?",hint:"Same as street name.",answers:["kalev"],fact:"📜 Between Karlova and downtown."}},
+    {id:94,lat:58.3811,lng:26.7201,et:{title:"94. Ülikooli kunstimuuseum",story:"Mis iidse riigi muumiad on hoiul?",hint:"Püramiidide maa.",answers:["egiptus","egiptuse"],fact:"📜 Asutati 1803."},en:{title:"94. University Art Museum",story:"Mummies from which ancient country?",hint:"Land of pyramids.",answers:["egypt","egyptian"],fact:"📜 Founded in 1803."}},
+    {id:95,lat:58.3815,lng:26.7218,et:{title:"95. Rüütli tänav",story:"Kas tänav on autodele või jalakäijatele?",hint:"Autodele või jalakäijatele?",answers:["jalakäijatele","jalakäijad"],fact:"📜 Vanalinna jalakäijate tänav."},en:{title:"95. Rüütli Street",story:"Is it for cars or pedestrians?",hint:"Cars or pedestrians?",answers:["pedestrians","walkers"],fact:"📜 Old Town pedestrian street."}},
+    {id:96,lat:58.3822,lng:26.7205,et:{title:"96. Antoniuse õu",story:"Mis kirjaniku nime kannab tänav?",hint:"Lutsu või Tammsaare?",answers:["lutsu","luts"],fact:"📜 Käsitööliste sisehoov."},en:{title:"96. St. Anthony's Courtyard",story:"Which writer is the street named after?",hint:"Lutsu or Tammsaare?",answers:["lutsu","luts"],fact:"📜 Historic craftsmen's courtyard."}},
+    {id:97,lat:58.3824,lng:26.7198,et:{title:"97. Mänguasjamuuseum",story:"Mis on kuulsaima puust nuku nimi?",hint:"Kollane särk, pikk nina (B).",answers:["buratino"],fact:"📜 Avati 1994."},en:{title:"97. Toy Museum",story:"What objects are displayed here?",hint:"Children play with them.",answers:["toys","toy"],fact:"📜 Opened in 1994."}},
+    {id:98,lat:58.3828,lng:26.7185,et:{title:"98. Uppsala maja",story:"Mis looduslikust materjalist on maja?",hint:"Kivi või puit?",answers:["puit","puidust"],fact:"📜 Vanimad osad 1750."},en:{title:"98. Uppsala House",story:"What natural material is it built of?",hint:"Stone or wood?",answers:["wood","wooden"],fact:"📜 Oldest parts from 1750s."}},
+    {id:99,lat:58.3832,lng:26.7165,et:{title:"99. Jakobi mägi",story:"Kas tee on lauskmaa või järsk tõus?",hint:"Tõus või lauskmaa?",answers:["tõus","mägi"],fact:"📜 Tuntud tänavatõus."},en:{title:"99. Jakobi Hill",story:"Is this road flat or a steep hill?",hint:"Flat or steep hill?",answers:["hill","slope"],fact:"📜 Famous steep climb."}},
+    {id:100,lat:58.3821,lng:26.7254,et:{title:"100. Suur Finaal",story:"Tartu ametlik tunnuslause – 'Heade ... linn'?",hint:"Sünnivad peas (m).",answers:["mõtete"],fact:"📜 Eesti vanim linn (1030)."},en:{title:"100. Grand Finale",story:"Complete Tartu's motto: 'City of Good ...'",hint:"Inside your head.",answers:["thoughts"],fact:"📜 Oldest city (1030)."}},
+    {id:101,lat:58.3775,lng:26.7275,et:{title:"101. Emajõe lodjad",story:"Mis on selle ajaloolise jõelaeva nimi?",hint:"Lodi või praam?",answers:["lodi"],fact:"📜 Emajõe vana kaubalaev."},en:{title:"101. Emajõgi Barges",story:"What is this historic river boat called?",hint:"Barge.",answers:["barge","lodi"],fact:"📜 Traditional Emajõgi cargo boat."}},
+    {id:102,lat:58.3785,lng:26.7285,et:{title:"102. Vabaduse puiestee",story:"Mis puiestee see on?",hint:"Vabadus...",answers:["vabaduse"],fact:"📜 Kesklinna haljasala."},en:{title:"102. Freedom Boulevard",story:"What boulevard is this?",hint:"Freedom...",answers:["vabaduse","freedom"],fact:"📜 Downtown green area."}},
+    {id:103,lat:58.3795,lng:26.7275,et:{title:"103. Sadama tänav",story:"Mis tänav viib jõe äärde?",hint:"Sadam...",answers:["sadama"],fact:"📜 Ajalooline jõesadama tänav."},en:{title:"103. Sadama Street",story:"Which street leads to the river?",hint:"Harbour...",answers:["sadama","harbour"],fact:"📜 Historic river harbour street."}},
+    {id:104,lat:58.3835,lng:26.7245,et:{title:"104. Vabaduse park",story:"Mis park see on?",hint:"Vabadus...",answers:["vabaduse","vabaduse park"],fact:"📜 Kalevipoja kuju asub siin."},en:{title:"104. Freedom Park",story:"What park is this?",hint:"Freedom...",answers:["vabaduse","freedom park"],fact:"📜 Home to Kalevipoeg statue."}},
+    {id:105,lat:58.3845,lng:26.7265,et:{title:"105. Ülejõe park",story:"Mis linnaosa park see on?",hint:"Teisel pool jõge.",answers:["ülejõe","ülejõe park"],fact:"📜 Ülejõe roheala."},en:{title:"105. Ülejõe Park",story:"Which district's park is this?",hint:"Across the river.",answers:["ülejõe","ulejoe"],fact:"📜 Across-river green area."}},
+    {id:106,lat:58.3725,lng:26.7385,et:{title:"106. Anne kanali rand",story:"Mis linnaosa rand see on?",hint:"Anne...",answers:["anne","annelinn"],fact:"📜 Suvine ujumiskoht."},en:{title:"106. Anne Canal Beach",story:"Which district's beach is this?",hint:"Anne...",answers:["anne","annelinn"],fact:"📜 Summer swimming spot."}},
+    {id:107,lat:58.3735,lng:26.7455,et:{title:"107. Annelinna keskus",story:"Mis linnaosa keskus see on?",hint:"Annelinn.",answers:["annelinn","annelinna"],fact:"📜 Suurim elamurajoon."},en:{title:"107. Annelinn Centre",story:"Which district centre is this?",hint:"Annelinn.",answers:["annelinn"],fact:"📜 Largest residential district."}},
+    {id:108,lat:58.3755,lng:26.7525,et:{title:"108. Annelinna turg",story:"Mis turg see on?",hint:"Annelinn.",answers:["annelinna","annelinn"],fact:"📜 Kohalik turg."},en:{title:"108. Annelinn Market",story:"What market is this?",hint:"Annelinn.",answers:["annelinn","market"],fact:"📜 Local market."}},
+    {id:109,lat:58.3775,lng:26.7685,et:{title:"109. Ihaste tee",story:"Mis tee viib Ihaste suunas?",hint:"Ihaste...",answers:["ihaste"],fact:"📜 Viib Ihaste linnaosasse."},en:{title:"109. Ihaste Road",story:"Which road leads to Ihaste?",hint:"Ihaste...",answers:["ihaste"],fact:"📜 Leads to Ihaste district."}},
+    {id:110,lat:58.3675,lng:26.7685,et:{title:"110. Ihaste park",story:"Mis park see on?",hint:"Ihaste...",answers:["ihaste"],fact:"📜 Ihaste roheala."},en:{title:"110. Ihaste Park",story:"What park is this?",hint:"Ihaste...",answers:["ihaste"],fact:"📜 Ihaste green area."}},
+    {id:111,lat:58.3825,lng:26.7125,et:{title:"111. Tõnissoni tänav",story:"Mis tänav see on?",hint:"Tõnisson...",answers:["tõnissoni"],fact:"📜 Ülikooli lähedal."},en:{title:"111. Tõnissoni Street",story:"What street is this?",hint:"Tõnisson...",answers:["tõnissoni"],fact:"📜 Near university."}},
+    {id:112,lat:58.3835,lng:26.7185,et:{title:"112. Jaani tänav",story:"Mis tänav see on?",hint:"Jaani kiriku juures.",answers:["jaani"],fact:"📜 Keskaegne tänav."},en:{title:"112. Jaani Street",story:"What street is this?",hint:"Near St. John's.",answers:["jaani"],fact:"📜 Medieval street."}},
+    {id:113,lat:58.3845,lng:26.7195,et:{title:"113. Kompanii tänav",story:"Mis tänav see on?",hint:"Raamatukogu...",answers:["kompanii"],fact:"📜 Vanalinna tänav."},en:{title:"113. Kompanii Street",story:"What street is this?",hint:"Library...",answers:["kompanii"],fact:"📜 Old Town street."}},
+    {id:114,lat:58.3855,lng:26.7205,et:{title:"114. Gildi tänav",story:"Mis tänav see on?",hint:"Gildi...",answers:["gildi"],fact:"📜 Endine gildihoone piirkond."},en:{title:"114. Gildi Street",story:"What street is this?",hint:"Guild...",answers:["gildi"],fact:"📜 Former guild area."}},
+    {id:115,lat:58.3865,lng:26.7215,et:{title:"115. Munga tänav",story:"Mis tänav see on?",hint:"Munk...",answers:["munga"],fact:"📜 Ajalooline tänav."},en:{title:"115. Munga Street",story:"What street is this?",hint:"Monk...",answers:["munga"],fact:"📜 Historic street."}},
+    {id:116,lat:58.3875,lng:26.7225,et:{title:"116. Lai tänav",story:"Mis tänav see on?",hint:"Lai...",answers:["lai"],fact:"📜 Vanalinna peatänav."},en:{title:"116. Lai Street",story:"What street is this?",hint:"Wide...",answers:["lai","wide"],fact:"📜 Old Town main street."}},
+    {id:117,lat:58.3885,lng:26.7235,et:{title:"117. Kroonuaia tänav",story:"Mis tänav see on?",hint:"Kroonuaia...",answers:["kroonuaia"],fact:"📜 Viib Supilinna."},en:{title:"117. Kroonuaia Street",story:"What street is this?",hint:"Kroonuaia...",answers:["kroonuaia"],fact:"📜 Leads to Supilinn."}},
+    {id:118,lat:58.3895,lng:26.7245,et:{title:"118. Staadioni tänav",story:"Mis tänav see on?",hint:"Staadion...",answers:["staadioni"],fact:"📜 Spordihoone juures."},en:{title:"118. Staadioni Street",story:"What street is this?",hint:"Stadium...",answers:["staadioni"],fact:"📜 Near sports hall."}},
+    {id:119,lat:58.3905,lng:26.7255,et:{title:"119. Ujula tänav",story:"Mis tänav see on?",hint:"Ujumine...",answers:["ujula"],fact:"📜 Spordihoone ja basseini juures."},en:{title:"119. Ujula Street",story:"What street is this?",hint:"Swimming...",answers:["ujula"],fact:"📜 Near swimming pool."}},
+    {id:120,lat:58.3915,lng:26.7265,et:{title:"120. Puiestee tänav",story:"Mis tänav see on?",hint:"Puiestee...",answers:["puiestee"],fact:"📜 Ülejõe tänav."},en:{title:"120. Puiestee Street",story:"What street is this?",hint:"Boulevard...",answers:["puiestee"],fact:"📜 Ülejõe street."}},
+    {id:121,lat:58.3805,lng:26.7205,et:{title:"121. Raekoja plats",story:"Mis väljak see on?",hint:"Raekoda...",answers:["raekoja","raekoja plats"],fact:"📜 Tartu süda."},en:{title:"121. Town Hall Square",story:"What square is this?",hint:"Town Hall...",answers:["raekoja","town hall square"],fact:"📜 Heart of Tartu."}},
+    {id:122,lat:58.3815,lng:26.7215,et:{title:"122. Küüni tänav",story:"Mis tänav see on?",hint:"Kaubamaja...",answers:["küüni"],fact:"📜 Jalakäijate allee."},en:{title:"122. Küüni Street",story:"What street is this?",hint:"Mall...",answers:["küüni","kuuni"],fact:"📜 Pedestrian alley."}},
+    {id:123,lat:58.3825,lng:26.7225,et:{title:"123. Vallikraavi tänav",story:"Mis tänav see on?",hint:"Vallikraav...",answers:["vallikraavi"],fact:"📜 Endine linnakindlustus."},en:{title:"123. Vallikraavi Street",story:"What street is this?",hint:"Moat...",answers:["vallikraavi"],fact:"📜 Former city moat."}},
+    {id:124,lat:58.3835,lng:26.7235,et:{title:"124. Ülikooli tänav",story:"Mis tänav see on?",hint:"Ülikool...",answers:["ülikooli"],fact:"📜 Viib peahoone juurde."},en:{title:"124. Ülikooli Street",story:"What street is this?",hint:"University...",answers:["ülikooli","university"],fact:"📜 Leads to main building."}},
+    {id:125,lat:58.3845,lng:26.7245,et:{title:"125. Rüütli tänav",story:"Mis tänav see on?",hint:"Rüütel...",answers:["rüütli"],fact:"📜 Vanalinna tänav."},en:{title:"125. Rüütli Street",story:"What street is this?",hint:"Knight...",answers:["rüütli"],fact:"📜 Old Town street."}},
+    {id:126,lat:58.3855,lng:26.7255,et:{title:"126. Jaani kiriku ümbrus",story:"Mis kirik on siin?",hint:"Jaani...",answers:["jaani","jaani kirik"],fact:"📜 Keskaegne kirik."},en:{title:"126. St. John's Surroundings",story:"What church is here?",hint:"St. John's...",answers:["jaani","st johns"],fact:"📜 Medieval church."}},
+    {id:127,lat:58.3865,lng:26.7265,et:{title:"127. Lutsu tänav",story:"Mis tänav see on?",hint:"Luts...",answers:["lutsu"],fact:"📜 Mänguasjamuuseum siin."},en:{title:"127. Lutsu Street",story:"What street is this?",hint:"Luts...",answers:["lutsu"],fact:"📜 Toy museum here."}},
+    {id:128,lat:58.3875,lng:26.7275,et:{title:"128. Antoniuse õu",story:"Mis hoov see on?",hint:"Käsitöölised...",answers:["antoniuse","antoniuse õu"],fact:"📜 Loomekeskus."},en:{title:"128. St. Anthony's Yard",story:"What courtyard is this?",hint:"Craftsmen...",answers:["antoniuse","st anthonys"],fact:"📜 Creative hub."}},
+    {id:129,lat:58.3885,lng:26.7285,et:{title:"129. Vanalinna päev",story:"Mis üritus see on?",hint:"Vanalinn...",answers:["vanalinna","vanalinna päev"],fact:"📜 Suvine festival."},en:{title:"129. Old Town Day",story:"What event is this?",hint:"Old Town...",answers:["old town day","vanalinna"],fact:"📜 Summer festival."}},
+    {id:130,lat:58.3895,lng:26.7295,et:{title:"130. Tartu linnamüür",story:"Mis ehitis see oli?",hint:"Kaitse...",answers:["müür","linnamüür"],fact:"📜 Keskaegne kaitse."},en:{title:"130. Tartu City Wall",story:"What structure was this?",hint:"Defence...",answers:["wall","city wall"],fact:"📜 Medieval defence."}},
+    {id:131,lat:58.3905,lng:26.7305,et:{title:"131. Toomemäe park",story:"Mis park see on?",hint:"Toome...",answers:["toomemägi","toome"],fact:"📜 Tartu suurim park."},en:{title:"131. Toome Hill Park",story:"What park is this?",hint:"Toome...",answers:["toomemägi","toome"],fact:"📜 Tartu's largest park."}},
+    {id:132,lat:58.3915,lng:26.7315,et:{title:"132. Struve tänav",story:"Mis tänav see on?",hint:"Struve...",answers:["struve"],fact:"📜 Raamatukogu siin."},en:{title:"132. Struve Street",story:"What street is this?",hint:"Struve...",answers:["struve"],fact:"📜 Library here."}},
+    {id:133,lat:58.3925,lng:26.7325,et:{title:"133. Vanemuise tänav",story:"Mis tänav see on?",hint:"Teater...",answers:["vanemuise"],fact:"📜 Teatri tänav."},en:{title:"133. Vanemuise Street",story:"What street is this?",hint:"Theatre...",answers:["vanemuise"],fact:"📜 Theatre street."}},
+    {id:134,lat:58.3935,lng:26.7335,et:{title:"134. Akadeemia tänav",story:"Mis tänav see on?",hint:"Akadeemia...",answers:["akadeemia"],fact:"📜 Ülikooli piirkond."},en:{title:"134. Akadeemia Street",story:"What street is this?",hint:"Academy...",answers:["akadeemia"],fact:"📜 University area."}},
+    {id:135,lat:58.3945,lng:26.7345,et:{title:"135. Kastani tänav",story:"Mis tänav see on?",hint:"Kastan...",answers:["kastani"],fact:"📜 Aparaaditehas siin."},en:{title:"135. Kastani Street",story:"What street is this?",hint:"Chestnut...",answers:["kastani","chestnut"],fact:"📜 Widget Factory here."}},
+    {id:136,lat:58.3955,lng:26.7355,et:{title:"136. Raadi järv",story:"Mis järv see on?",hint:"Raadi...",answers:["raadi","raadi järv"],fact:"📜 Raadi mõisa juures."},en:{title:"136. Raadi Lake",story:"What lake is this?",hint:"Raadi...",answers:["raadi","raadi lake"],fact:"📜 By Raadi Manor."}},
+    {id:137,lat:58.3965,lng:26.7365,et:{title:"137. Raadi kalmistu",story:"Mis kalmistu see on?",hint:"Raadi...",answers:["raadi","raadi kalmistu"],fact:"📜 Ajalooline kalmistu."},en:{title:"137. Raadi Cemetery",story:"What cemetery is this?",hint:"Raadi...",answers:["raadi","raadi cemetery"],fact:"📜 Historic cemetery."}},
+    {id:138,lat:58.3975,lng:26.7375,et:{title:"138. Narva maantee",story:"Mis maantee see on?",hint:"Narva...",answers:["narva"],fact:"📜 Viib Narva suunas."},en:{title:"138. Narva Road",story:"What road is this?",hint:"Narva...",answers:["narva"],fact:"📜 Leads toward Narva."}},
+    {id:139,lat:58.3985,lng:26.7385,et:{title:"139. Puiestee ring",story:"Mis ringtee see on?",hint:"Puiestee...",answers:["puiestee","ring"],fact:"📜 Ümber linna."},en:{title:"139. Boulevard Ring",story:"What ring road is this?",hint:"Boulevard...",answers:["puiestee","ring"],fact:"📜 Around the city."}},
+    {id:140,lat:58.3995,lng:26.7395,et:{title:"140. Tartu lennujaam",story:"Mis jaam see on?",hint:"Lennukid...",answers:["lennujaam","lennujaama"],fact:"📜 Väike lennujaam."},en:{title:"140. Tartu Airport",story:"What station is this?",hint:"Airplanes...",answers:["airport"],fact:"📜 Small airport."}},
+    {id:141,lat:58.4005,lng:26.7405,et:{title:"141. Tähtvere mets",story:"Mis mets see on?",hint:"Tähtvere...",answers:["tähtvere","tähtvere mets"],fact:"📜 Terviserajad."},en:{title:"141. Tähtvere Forest",story:"What forest is this?",hint:"Tähtvere...",answers:["tähtvere","forest"],fact:"📜 Health trails."}},
+    {id:142,lat:58.4015,lng:26.7415,et:{title:"142. Tähtvere spordipark",story:"Mis park see on?",hint:"Sport...",answers:["spordipark","tähtvere"],fact:"📜 Suusarajad."},en:{title:"142. Tähtvere Sports Park",story:"What park is this?",hint:"Sports...",answers:["sports park","tähtvere"],fact:"📜 Ski trails."}},
+    {id:143,lat:58.4025,lng:26.7425,et:{title:"143. Vahi tänav",story:"Mis tänav see on?",hint:"Vahi...",answers:["vahi"],fact:"📜 Tähtvere tänav."},en:{title:"143. Vahi Street",story:"What street is this?",hint:"Vahi...",answers:["vahi"],fact:"📜 Tähtvere street."}},
+    {id:144,lat:58.4035,lng:26.7435,et:{title:"144. Ilmatsalu tee",story:"Mis tee see on?",hint:"Ilmatsalu...",answers:["ilmatsalu"],fact:"📜 Viib Ilmatsalu suunas."},en:{title:"144. Ilmatsalu Road",story:"What road is this?",hint:"Ilmatsalu...",answers:["ilmatsalu"],fact:"📜 Leads toward Ilmatsalu."}},
+    {id:145,lat:58.4045,lng:26.7445,et:{title:"145. Õpilaste tee",story:"Mis tee see on?",hint:"Õpilane...",answers:["õpilaste"],fact:"📜 Koolide piirkond."},en:{title:"145. Students' Road",story:"What road is this?",hint:"Student...",answers:["õpilaste","students"],fact:"📜 School area."}},
+    {id:146,lat:58.4055,lng:26.7455,et:{title:"146. Tartu Vangla",story:"Mis hoone see on?",hint:"Vang...",answers:["vangla"],fact:"📜 Ajalooline vangla."},en:{title:"146. Tartu Prison",story:"What building is this?",hint:"Prison...",answers:["prison","vangla"],fact:"📜 Historic prison."}},
+    {id:147,lat:58.4065,lng:26.7465,et:{title:"147. Emajõe suudmeala",story:"Mis ala see on?",hint:"Jõe suue...",answers:["suudmeala","emajõgi"],fact:"📜 Looduskaitseala."},en:{title:"147. Emajõgi Mouth Area",story:"What area is this?",hint:"River mouth...",answers:["mouth","emajõgi"],fact:"📜 Nature reserve."}},
+    {id:148,lat:58.4075,lng:26.7475,et:{title:"148. Luunja sild",story:"Mis sild see on?",hint:"Luunja...",answers:["luunja"],fact:"📜 Üle Emajõe."},en:{title:"148. Luunja Bridge",story:"What bridge is this?",hint:"Luunja...",answers:["luunja"],fact:"📜 Over Emajõgi."}},
+    {id:149,lat:58.4085,lng:26.7485,et:{title:"149. Tartu maastikukaitseala",story:"Mis ala see on?",hint:"Looduskaitse...",answers:["maastikukaitseala","kaitseala"],fact:"📜 Kaitstud loodus."},en:{title:"149. Tartu Landscape Reserve",story:"What area is this?",hint:"Nature protection...",answers:["landscape reserve","reserve"],fact:"📜 Protected nature."}},
+    {id:150,lat:58.3800,lng:26.7200,et:{title:"150. Lõplik Finaal – Tartu",story:"Oled läbinud kõik 150 Tartu paika! Mis on Tartu hüüdnimi?",hint:"Vaimupealinn või südamilinn?",answers:["vaimupealinn","südamilinn"],fact:"📜 Palju õnne! Tartu on Eesti vaimupealinn."},en:{title:"150. Ultimate Finale – Tartu",story:"You completed all 150 Tartu places! What is Tartu's nickname?",hint:"Spiritual capital or heart city?",answers:["spiritual capital","heart city"],fact:"📜 Congratulations! Tartu is Estonia's spiritual capital."}}
+  ];    const proto = "https" + "://";
+    const cdn = "cdnjs.cloudflare" + ".com/ajax/libs/leaflet/1.9.4/";
+    const tiles = "tile.openstreetmap" + ".org/{z}/{x}/{y}.png";
+    const c = document.createElement('link'); c.rel='stylesheet'; c.href=proto+cdn+'leaflet.css'; document.head.appendChild(c);
+    const s = document.createElement('script'); s.src=proto+cdn+'leaflet.js'; s.onload=initGame; document.body.appendChild(s);
+
+    let saved = JSON.parse(localStorage.getItem('tartuAiGuide12')) || { score:100, found:[], achievements:[], totalCorrect:0, lastVisitDate:null, streak:0 };
+    let score = saved.score, foundIds = saved.found, unlockedAchievements = saved.achievements || [], totalCorrect = saved.totalCorrect || 0;
+    let toursCompleted = new Set(JSON.parse(localStorage.getItem('tartuToursDone')||'[]'));
+
+    function el(id){ return document.getElementById(id); }
+    function setText(id, txt){ const e=el(id); if(e) e.innerText=txt; }
+    function setWidth(id, w){ const e=el(id); if(e) e.style.width=w; }
+    function t(k){ return uiText[lang][k]; }
+    function saveState(){ localStorage.setItem('tartuAiGuide12', JSON.stringify({score, found:foundIds, achievements:unlockedAchievements, totalCorrect, lastVisitDate:saved.lastVisitDate, streak:saved.streak})); }
+    function updateStreak(){ const today=new Date().toISOString().slice(0,10); if(saved.lastVisitDate===today) return; const y=new Date(Date.now()-86400000).toISOString().slice(0,10); saved.streak = saved.lastVisitDate===y?(saved.streak||0)+1:1; saved.lastVisitDate=today; saveState(); renderStreak(); }
+    function renderStreak(){ setText('streakDisplay',"🔥 "+(saved.streak||0)); }
+    function getTourPoints(){ const tc=tourConfig[currentTour]; return echoes.filter(e=>e.id>=tc.start&&e.id<=tc.end); }
+    function showToast(text,isEcho=false){ const cont=el('toastContainer'); if(!cont) return; cont.innerHTML=""; const div=document.createElement('div'); div.className='toast'+(isEcho?' echo-toast':''); div.innerHTML=text; cont.appendChild(div); setTimeout(()=>{ if(div.parentNode) div.parentNode.removeChild(div); },3000); }
+    function unlockAchievement(id){ if(unlockedAchievements.includes(id)) return; unlockedAchievements.push(id); saveState(); renderAchievements(); const a=achievementsConfig.find(x=>x.id===id); if(a) showToast(`${a.icon} <strong>${lang==='et'?a.et:a.en}</strong>`); }
+    function renderAchievements(){ const wall=el('badgeWall'); if(!wall) return; wall.innerHTML=""; achievementsConfig.forEach(a=>{ const div=document.createElement('div'); div.className='achievement'+(unlockedAchievements.includes(a.id)?' unlocked':''); div.textContent=a.icon; div.title=(lang==='et'?a.et:a.en); wall.appendChild(div); }); setText('achievementsTitle', t('achTitle')); setText('achievementsCount', unlockedAchievements.length+" / "+achievementsConfig.length); }
+    function addChatMessage(text,sender='ai'){ const box=el('chatBox'); if(!box) return; const div=document.createElement('div'); div.className='msg '+(sender==='ai'?'msg-ai':'msg-user'); div.innerHTML=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'); box.appendChild(div); box.scrollTop=box.scrollHeight; }
+    function sendChat(presetText){ const inp=el('chatInput'); const text=presetText||(inp?inp.value.trim():""); if(!text) return; addChatMessage(text,'user'); if(!presetText && inp) inp.value=""; setTimeout(()=>{ addChatMessage(generateAiReply(text),'ai'); },300); }
+    function generateAiReply(rawQ){ const q=rawQ.toLowerCase(); const tp=getTourPoints(); const target=tp.find(e=>e.id===echoes[currentIdx].id)||tp[0]||echoes[0]; const distStr=userLat!==null?Math.round(calcDistance(userLat,userLng,echoes[currentIdx].lat,echoes[currentIdx].lng))+" m":(lang==='et'?"GPS pole veel sees":"GPS not active yet"); if(lang==='et'){ if(q.includes("mis äpp")||q.includes("mõte")||q.includes("kuidas")) return "See on interaktiivne Tartu avastusmäng ja linnagiid! Saad liikuda jalgsi, rattaga või autoga 150 Tartu paiga juurde (10 teematuuri × 15 kohta)."; if(q.includes("wc")||q.includes("tualett")) return "🚻 Lähimad avalikud WC-d kesklinnas: Raekoja plats, Küüni tn, Pirogovi park, Kaubamaja, Turuhoone, ERM."; if(q.includes("vesi")) return "🚰 Tasuta joogiveekraanid: Raekoja plats, Toomemägi, Emajõe äär, Botaanikaaed."; if(q.includes("buss")||q.includes("ratas")) return "🚌 Bussis viipekaart (1,50 €/h). Smart Bike äpiga. Parkimine: A-piirkond (15 min tasuta), B-piirkond (90 min tasuta)."; if(q.includes("kuhu")||q.includes("edasi")||q.includes("kaugel")){ const verb=travelMode==='car'?"Sõida":travelMode==='bike'?"Vänta":"Liigu"; return `🧭 Sihtmärk: **${target.et.title}** (${distStr}). ${verb} sinise ringi suunas!`; } if(q.includes("vihje")) return `💡 Vihje: ${target.et.hint}`; if(q.includes("fakt")) return "✨ "+funFacts.et[Math.floor(Math.random()*funFacts.et.length)]; return `Sinu järgmine peatus on **${target.et.title}** (${distStr}).`; } else { if(q.includes("what is")||q.includes("how")) return "This is an interactive Tartu city quest & AI guide! Explore 150 Tartu landmarks in 10 tours of 15 stops each."; if(q.includes("wc")||q.includes("toilet")) return "🚻 Public toilets downtown: Town Hall Square, Küüni St, Pirogov Park, Kaubamaja, Market Hall, ERM."; if(q.includes("water")) return "🚰 Free drinking water: Town Hall Square, Toome Hill, Emajõgi riverside, Botanical Garden."; if(q.includes("bus")||q.includes("bike")) return "🚌 Tap bank card on buses (1.50 €/h). Smart Bike via app. Parking: Zone A (15 min free), Zone B (90 min free)."; if(q.includes("where")||q.includes("next")||q.includes("far")){ const verb=travelMode==='car'?"Drive":travelMode==='bike'?"Cycle":"Walk"; return `🧭 Target: **${target.en.title}** (${distStr}). ${verb} toward the blue circle!`; } if(q.includes("hint")) return `💡 Hint: ${target.en.hint}`; if(q.includes("fact")) return "✨ "+funFacts.en[Math.floor(Math.random()*funFacts.en.length)]; return `Next stop: **${target.en.title}** (${distStr}).`; } }
+    async function loadWeather(){ const pill=el('weatherPill'); if(!pill) return; try{ const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=58.38&longitude=26.72&current_weather=true'); const d=await res.json(); const temp=Math.round(d.current_weather.temperature); const code=d.current_weather.weathercode; let icon='🌤️'; if(code>=51&&code<=67) icon='🌧️'; else if(code>=71&&code<=77) icon='❄️'; else if(code>=95) icon='⛈️'; else if(code===0) icon='☀️'; pill.innerText=`${icon} ${temp}°C · Tartu`; }catch(e){ pill.innerText='🌤️ Ilm pole saadaval'; } }
+    async function takePhoto(){ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ showToast(t('photoErr'),true); return; } try{ const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); const video=document.createElement('video'); video.srcObject=stream; await video.play(); const canvas=document.createElement('canvas'); canvas.width=video.videoWidth; canvas.height=video.videoHeight; canvas.getContext('2d').drawImage(video,0,0); stream.getTracks().forEach(tr=>tr.stop()); const dataUrl=canvas.toDataURL('image/jpeg',0.8); const img=el('photoPreview'); if(img){ img.src=dataUrl; img.classList.remove('hidden'); } const photos=JSON.parse(localStorage.getItem('tartuPhotos')||'{}'); photos[echoes[currentIdx].id]=dataUrl; localStorage.setItem('tartuPhotos',JSON.stringify(photos)); unlockAchievement('photo_taken'); showToast(t('photoSaved'),true); }catch(e){ showToast(t('photoErr'),true); } }
+    function callEmergency(){ if(confirm(t('confEmerg'))) window.location.href="tel:112"; }
+    async function requestNotifications(){ if(!('Notification' in window)){ showToast("🔔",true); return; } const p=await Notification.requestPermission(); showToast(p==='granted'?t('notifGranted'):t('notifDenied'),true); }
+    function notify(title,body){ if(!('Notification' in window)||Notification.permission!=='granted') return; try{ new Notification(title,{body}); }catch(e){} }
+    function calcDistance(lat1,lon1,lat2,lon2){ const R=6371000; const dLat=(lat2-lat1)*Math.PI/180; const dLon=(lon2-lon1)*Math.PI/180; const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2; return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)); }
+
+    function initGame(){
+      renderTourSelect(); renderChips(); renderAchievements(); renderStreak(); updateStreak(); loadWeather();
+      setText('appTitle', t('title'));
+      setText('aiName', t('aiName'));
+      setText('aiOnline', t('aiOnline'));
+      setText('tourLabel', t('tourLabel'));
+      const ci=el('chatInput'); if(ci) ci.placeholder=t('chatPh');
+      const ai=el('answerInput'); if(ai) ai.placeholder=t('answerPh');
+      setText('submitBtn', t('submitBtn'));
+      setText('langToggle', t('langBtn'));
+      setText('modeWalk', t('modeWalk'));
+      setText('modeBike', t('modeBike'));
+      setText('modeCar', t('modeCar'));
+      setText('startBtn', t('startBtn'));
+      setText('nearbyBtn', t('nearbyBtn'));
+      setText('photoBtn', t('photoBtn'));
+      setText('friendsBtn', t('friendsBtn'));
+      setText('arBtn', t('arBtn'));
+      setText('emergBtn', t('emergBtn'));
+      setText('notifBtn', t('notifBtn'));
+      setText('listenBtn', t('listenBtn'));
+      setText('hintBtn', t('hintBtn'));
+      setText('resetBtn', t('resetBtn'));
+      addChatMessage(t('welcomeMsg'),'ai');
+      initMap(); selectFirstUnfound(); renderTarget(); setMode(travelMode);
+      const hour=new Date().getHours();
+      if(hour<9) unlockAchievement('early_bird');
+      if(hour>=23 || hour<5) unlockAchievement('night_owl');
+    }
+
+    function renderTourSelect(){ const sel=el('tourSelect'); if(!sel) return; sel.innerHTML=""; tourConfig.forEach(tc=>{ const opt=document.createElement('option'); opt.value=tc.id; opt.textContent=lang==='et'?tc.et:tc.en; sel.appendChild(opt); }); sel.value=currentTour; }
+    function renderChips(){ const box=el('quickChips'); if(!box) return; box.innerHTML=""; t('chips').forEach(c=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=c.l; b.onclick=()=>sendChat(c.q); box.appendChild(b); }); }
+    function setMode(mode){ travelMode=mode; localStorage.setItem('tartuMode',mode); document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active')); const m=el(mode==='walk'?'modeWalk':mode==='bike'?'modeBike':'modeCar'); if(m) m.classList.add('active'); updateMapTarget(); }
+    function setTour(id){ currentTour=parseInt(id,10); localStorage.setItem('tartuTour',currentTour); selectFirstUnfound(); renderTarget(); updateMapTarget(); skippedThisTour=false; }
+    function selectFirstUnfound(){ const pts=getTourPoints(); const found=pts.find(e=>!foundIds.includes(e.id)); currentIdx=found?echoes.findIndex(x=>x.id===found.id):echoes.findIndex(x=>x.id===pts[0].id); }
+    function renderTarget(){ const target=echoes[currentIdx]; if(!target) return; setText('targetLabel', t('targetPrefix')+target[lang].title+(foundIds.includes(target.id)?t('foundTag'):"")); const pts=getTourPoints(); const done=pts.filter(e=>foundIds.includes(e.id)).length; setText('progDisplay', done+" / 15"); setText('scoreDisplay', score+" p"); setWidth('progBar', (done/15*100)+"%"); }
+    function initMap(){ if(typeof L==='undefined') return; const mp=el('map'); if(!mp) return; map=L.map('map').setView([58.38,26.72],13); L.tileLayer(proto+tiles,{maxZoom:19}).addTo(map); updateMapTarget(); }
+    function updateMapTarget(){ if(!map||typeof L==='undefined') return; markers.forEach(m=>map.removeLayer(m)); markers=[]; const target=echoes[currentIdx]; if(!target) return; if(targetCircle) map.removeLayer(targetCircle); targetCircle=L.circle([target.lat,target.lng],{radius:modeConfig[travelMode].radius,color:'#38bdf8',fillOpacity:.15}).addTo(map); markers.push(L.marker([target.lat,target.lng]).addTo(map)); map.setView([target.lat,target.lng],14); }
+    function startTracking(){ if(!navigator.geolocation){ showToast(t('gpsNotSupported'),true); return; } navigator.geolocation.watchPosition(pos=>{ userLat=pos.coords.latitude; userLng=pos.coords.longitude; if(lastUserPos) tourDistanceWalked+=calcDistance(lastUserPos.lat,lastUserPos.lng,userLat,userLng); lastUserPos={lat:userLat,lng:userLng}; updateUserMarker(); const target=echoes[currentIdx]; const d=Math.round(calcDistance(userLat,userLng,target.lat,target.lng)); setText('radarCircle', d+" m"); const radius=modeConfig[travelMode].radius; if(d<=radius) openEchoCard(target); else if(d<50 && lastMilestoneNotified!==target.id){ lastMilestoneNotified=target.id; showToast("📍 "+target[lang].title,true); notify("Tartu AI Giid", target[lang].title); } if(travelMode==='car'&&pedestrianOnlyIds.includes(target.id)) unlockAchievement('car_detect'); }, err=>{ showToast("GPS: "+err.message,true); }, {enableHighAccuracy:true,maximumAge:1000,timeout:10000}); }
+    function updateUserMarker(){ if(!map||typeof L==='undefined') return; if(userMarker) userMarker.setLatLng([userLat,userLng]); else userMarker=L.circleMarker([userLat,userLng],{radius:8,color:'#10b981',fillOpacity:.8}).addTo(map); }
+    function openEchoCard(target){ const card=el('echoCard'); if(!card) return; card.classList.remove('hidden'); setText('echoTitle',target[lang].title); setText('echoStory',target[lang].story); const hb=el('hintBox'); if(hb) hb.classList.add('hidden'); const fb=el('factBox'); if(fb) fb.classList.add('hidden'); const fbb=el('feedbackBox'); if(fbb) fbb.classList.add('hidden'); const naf=el('nextAfterFactBtn'); if(naf) naf.classList.add('hidden'); const ai=el('answerInput'); if(ai) ai.value=""; usedHintThisTarget=false; currentQuestionStart=Date.now(); card.scrollIntoView({behavior:'smooth'}); }
+    function playEchoSound(){ if(!echoAudioCtx) echoAudioCtx=new (window.AudioContext||window.webkitAudioContext)(); const o=echoAudioCtx.createOscillator(); const g=echoAudioCtx.createGain(); o.type='sine'; o.frequency.value=660; g.gain.value=.1; o.connect(g).connect(echoAudioCtx.destination); o.start(); setTimeout(()=>{o.frequency.value=440;},200); setTimeout(()=>{o.stop();},450); showToast("🔔",true); }
+    function showHint(){ if(usedHintThisTarget) return; usedHintThisTarget=true; score=Math.max(0,score-20); saveState(); const target=echoes[currentIdx]; const box=el('hintBox'); if(box){ box.innerText=(lang==='et'?'💡 Vihje: ':'💡 Hint: ')+target[lang].hint; box.classList.remove('hidden'); } renderTarget(); }
+    function checkAnswer(){ const inpEl=el('answerInput'); if(!inpEl) return; const inp=inpEl.value.trim().toLowerCase(); if(!inp) return; const target=echoes[currentIdx]; const answers=target[lang].answers.map(a=>a.toLowerCase()); const fb=el('feedbackBox'); if(answers.includes(inp)){ if(!foundIds.includes(target.id)) foundIds.push(target.id); score+=usedHintThisTarget?30:50; totalCorrect++; consecutiveCorrect++; const elp=(Date.now()-currentQuestionStart)/1000; if(elp<5){ fastAnswerCount++; if(fastAnswerCount>=5) unlockAchievement('fast_5'); } if(consecutiveCorrect>=5) unlockAchievement('streak_5'); if(totalCorrect>=10) unlockAchievement('ten_right'); if(totalCorrect>=50) unlockAchievement('fifty_right'); if(totalCorrect>=100) unlockAchievement('hundred_right'); if(foundIds.length===150) unlockAchievement('all_150'); unlockAchievement('first_echo'); const pts=getTourPoints(); if(pts.every(e=>foundIds.includes(e.id))){ unlockAchievement('tour_done'); if(!usedHintThisTarget) unlockAchievement('no_hints'); if(!skippedThisTour) unlockAchievement('no_skip'); if(!toursCompleted.has(currentTour)){ toursCompleted.add(currentTour); localStorage.setItem('tartuToursDone', JSON.stringify([...toursCompleted])); if(toursCompleted.size>=5) unlockAchievement('tour_5'); } } saveState(); if(fb){ fb.innerText=t('correctMsg'); fb.style.background='rgba(16,185,129,.15)'; fb.style.color='#6ee7b7'; fb.classList.remove('hidden'); } const fact=el('factBox'); if(fact){ fact.innerText=target[lang].fact; fact.classList.remove('hidden'); } const naf=el('nextAfterFactBtn'); if(naf) naf.classList.remove('hidden'); renderTarget(); } else { if(fb){ fb.innerText=t('wrongMsg'); fb.style.background='rgba(239,68,68,.15)'; fb.style.color='#fca5a5'; fb.classList.remove('hidden'); } } }
+    function proceedNext(){ const pts=getTourPoints(); const next=pts.find(e=>!foundIds.includes(e.id)); if(next){ currentIdx=echoes.findIndex(x=>x.id===next.id); const card=el('echoCard'); if(card) card.classList.add('hidden'); renderTarget(); updateMapTarget(); lastMilestoneNotified=-1; } else showTourSummary(); }
+    function simulateArrival(){ const target=echoes[currentIdx]; userLat=target.lat; userLng=target.lng; updateUserMarker(); setText('radarCircle',"0 m"); openEchoCard(target); }
+    function skipTarget(){ skippedThisTour=true; proceedNext(); }
+    function findNearestGlobal(){ if(userLat===null){ showToast(t('gpsNotActive'),true); return; } let nearest=echoes[0],minD=Infinity; echoes.forEach(e=>{ const d=calcDistance(userLat,userLng,e.lat,e.lng); if(d<minD){ minD=d; nearest=e; } }); const tIdx=tourConfig.findIndex(tc=>nearest.id>=tc.start&&nearest.id<=tc.end); if(tIdx>=0){ currentTour=tIdx; const ts=el('tourSelect'); if(ts) ts.value=tIdx; currentIdx=echoes.findIndex(x=>x.id===nearest.id); renderTarget(); updateMapTarget(); showToast("📍 "+nearest[lang].title,true); } }
+    function showTourSummary(){ const pts=getTourPoints(); const done=pts.filter(e=>foundIds.includes(e.id)).length; const card=el('summaryCard'); if(!card) return; card.classList.remove('hidden'); const st=el('summaryStats'); if(st) st.innerHTML=`<strong>${lang==='et'?'Teematuur':'Tour'}:</strong> ${lang==='et'?tourConfig[currentTour].et:tourConfig[currentTour].en}<br><strong>${lang==='et'?'Leitud':'Found'}:</strong> ${done} / 15<br><strong>${lang==='et'?'Skoor':'Score'}:</strong> ${score} p<br><strong>${lang==='et'?'Distants':'Distance'}:</strong> ${Math.round(tourDistanceWalked)} m`; card.scrollIntoView({behavior:'smooth'}); }
+    function hideSummary(){ const card=el('summaryCard'); if(card) card.classList.add('hidden'); }
+    function shareResult(){ const text=`Tartu AI Giid – ${score} p, ${foundIds.length}/150, 🔥${saved.streak||0}`; if(navigator.share) navigator.share({title:'Tartu AI Giid',text}).catch(()=>{}); else navigator.clipboard.writeText(text).then(()=>showToast("📋",true)); }
+    function resetGame(){ if(!confirm(t('confReset'))) return; localStorage.removeItem('tartuAiGuide12'); localStorage.removeItem('tartuPhotos'); localStorage.removeItem('tartuToursDone'); location.reload(); }
+    function toggleLang(){ lang=lang==='et'?'en':'et'; localStorage.setItem('tartuLang',lang); location.reload(); }
+
+    function handleTitleClick(){ titleClicks++; if(titleClicks>=5){ titleClicks=0; openAdmin(); } setTimeout(()=>{ if(titleClicks>0) titleClicks--; }, 1500); }
+
+    function openFriends(){ const m=el('friendsModal'); if(m) m.classList.remove('hidden'); renderFriends(); }
+    function closeFriends(){ const m=el('friendsModal'); if(m) m.classList.add('hidden'); }
+    function renderFriends(){ const list=el('friendsList'); if(!list) return; const friends=JSON.parse(localStorage.getItem('tartuFriends')||'[]'); list.innerHTML = friends.length ? friends.map((f,i)=>`<div class="friend-item"><span>👤 ${f}</span><button class="btn-test" style="width:auto;" onclick="removeFriend(${i})">✕</button></div>`).join('') : `<div style="color:var(--muted);font-size:.8rem;">${lang==='et'?'Sõpru veel pole.':'No friends yet.'}</div>`; }
+    function addFriend(){ const inp=el('friendNameInput'); if(!inp) return; const name=inp.value.trim(); if(!name) return; const friends=JSON.parse(localStorage.getItem('tartuFriends')||'[]'); friends.push(name); localStorage.setItem('tartuFriends', JSON.stringify(friends)); inp.value=""; renderFriends(); }
+    function removeFriend(i){ const friends=JSON.parse(localStorage.getItem('tartuFriends')||'[]'); friends.splice(i,1); localStorage.setItem('tartuFriends', JSON.stringify(friends)); renderFriends(); }
+    function createGroupCode(){ const code='TRT-'+Math.random().toString(36).substring(2,6).toUpperCase(); localStorage.setItem('tartuGroupCode', code); setText('groupCode', t('groupPrefix')+code); }
+    function joinGroupPrompt(){ const code=prompt(lang==='et'?'Sisesta grupikood:':'Enter group code:'); if(code){ localStorage.setItem('tartuGroupCode', code.trim().toUpperCase()); setText('groupCode', t('groupPrefix')+code.trim().toUpperCase()); } }
+
+    async function openAR(){ const m=el('arModal'); if(m) m.classList.remove('hidden'); const target=echoes[currentIdx]; setText('arTargetName', target?target[lang].title:''); setText('arDistance', userLat!==null&&target?Math.round(calcDistance(userLat,userLng,target.lat,target.lng))+' m':''); try{ arStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); const v=el('arVideo'); if(v) v.srcObject=arStream; }catch(e){} }
+    function closeAR(){ const m=el('arModal'); if(m) m.classList.add('hidden'); if(arStream){ arStream.getTracks().forEach(tr=>tr.stop()); arStream=null; } }
+    function captureAR(){ const v=el('arVideo'); if(!v) return; const canvas=document.createElement('canvas'); canvas.width=v.videoWidth; canvas.height=v.videoHeight; canvas.getContext('2d').drawImage(v,0,0); const dataUrl=canvas.toDataURL('image/jpeg',0.8); const img=el('photoPreview'); if(img){ img.src=dataUrl; img.classList.remove('hidden'); } unlockAchievement('photo_taken'); showToast(t('photoSaved'),true); closeAR(); }
+
+    function openAdmin(){ const m=el('adminModal'); if(m) m.classList.remove('hidden'); const st=el('adminStats'); if(st) st.innerHTML=`<strong>Skoor:</strong> ${score} p<br><strong>Leitud:</strong> ${foundIds.length}/150<br><strong>Saavutused:</strong> ${unlockedAchievements.length}/${achievementsConfig.length}<br><strong>Streak:</strong> 🔥 ${saved.streak||0}<br><strong>Keel:</strong> ${lang.toUpperCase()}`; }
+    function closeAdmin(){ const m=el('adminModal'); if(m) m.classList.add('hidden'); }
+    function adminUnlockAll(){ unlockedAchievements = achievementsConfig.map(a=>a.id); saveState(); renderAchievements(); openAdmin(); showToast("🔓",true); }
+    function adminAddScore(){ score+=100; saveState(); renderTarget(); openAdmin(); }
+    function adminSimulateAll(){ foundIds = echoes.map(e=>e.id); saveState(); renderTarget(); openAdmin(); showToast("⚡",true); }
+    function adminReset(){ if(confirm(t('confReset'))){ localStorage.removeItem('tartuAiGuide12'); localStorage.removeItem('tartuPhotos'); localStorage.removeItem('tartuToursDone'); location.reload(); } }
+    function adminExport(){ const data=JSON.stringify({score, foundIds, unlockedAchievements, totalCorrect, streak:saved.streak}); navigator.clipboard.writeText(data).then(()=>showToast("📋 JSON kopeeritud",true)); }
+    function adminImportPrompt(){ const raw=prompt('JSON:'); if(!raw) return; try{ const d=JSON.parse(raw); if(d.score!==undefined) score=d.score; if(Array.isArray(d.foundIds)) foundIds=d.foundIds; if(Array.isArray(d.unlockedAchievements)) unlockedAchievements=d.unlockedAchievements; saveState(); renderAchievements(); renderTarget(); openAdmin(); showToast("📥 Import OK",true); }catch(e){ showToast("❌ JSON viga",true); } }
+  </script>
+</body>
+</html>
