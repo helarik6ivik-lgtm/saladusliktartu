@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0f19" />
-  <title>Tartu AI Giid 12.0 – Ultimate Final</title>
+  <title>Tartu AI Giid 12.0 – Final</title>
   <style>
     :root { --bg:#0b0f19; --card:#151c2c; --accent:#38bdf8; --accent-glow:rgba(56,189,248,.35); --text:#f1f5f9; --muted:#94a3b8; --success:#10b981; --warn:#f59e0b; --danger:#ef4444; --gold:#fbbf24; }
     * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
@@ -89,7 +89,7 @@
     </header>
     <div class="progress-bar-bg"><div class="progress-bar-fill" id="progBar"></div></div>
     <div class="mode-switch">
-      <button class="mode-btn active" id="modeWalk" onclick="setMode('walk')">🚶 Jalgsi</button>
+      <button class="mode-btn active" id="modeWalk" onclick="setMode('walk')">🚶 Jala</button>
       <button class="mode-btn" id="modeBike" onclick="setMode('bike')">🚲 Ratas</button>
       <button class="mode-btn" id="modeCar" onclick="setMode('car')">🚗 Auto</button>
     </div>
@@ -232,7 +232,7 @@
   if ('serviceWorker' in navigator) {
     const swCode = `self.addEventListener('install', e => self.skipWaiting());
     self.addEventListener('activate', e => self.clients.claim());
-    self.addEventListener('fetch', e => { e.respondWith(caches.open('tartu-v12').then(c => c.match(e.request).then(r => r || fetch(e.request).then(n => { c.put(e.request, n.clone()); return n; }).catch(()=>r)))); });`;
+    self.addEventListener('fetch', e => { e.respondWith(caches.open('tartu-v13').then(c => c.match(e.request).then(r => r || fetch(e.request).then(n => { c.put(e.request, n.clone()); return n; }).catch(()=>r)))); });`;
     const blob = new Blob([swCode], { type: 'application/javascript' });
     navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
   }
@@ -244,8 +244,8 @@
   let usedHintThisTarget = false, currentQuestionStart = null, fastAnswerCount = 0;
   let echoAudioCtx = null, lastMilestoneNotified = -1, currentIdx = 0;
   let userLat = null, userLng = null, map, userMarker, targetCircle, markers = [];
-  let arStream = null, titleClicks = 0;
-  let skippedThisTour = false;
+  let arStream = null, titleClicks = 0, skippedThisTour = false;
+  let ttsVoice = null, ttsEnabled = localStorage.getItem('tartuTTS') !== 'off';
 
   const modeConfig = { walk:{radius:35}, bike:{radius:55}, car:{radius:85} };
 
@@ -286,10 +286,10 @@
       welcomeMsg:"Tere! Mina olen sinu elav Tartu AI Giid. 👋 Minu eesmärk on viia sind läbi 150 põneva Tartu paiga (10 teematuuri × 15 kohta). Vali ülevalt teematuur ja vajuta 'Käivita GPS'!",
       targetPrefix:"Sihtmärk: ", foundTag:" ✅", correctMsg:"🎉 Õige vastus! +50 punkti!", wrongMsg:"❌ Vale vastus, proovi uuesti!",
       tourLabel:"🗺️ Vali teematuur (15 punkti):", achTitle:"🏅 Saavutused", sumTitle:"🏁 Tuur läbi!",
-      modeWalk:"🚶 Jalgsi", modeBike:"🚲 Ratas", modeCar:"🚗 Auto",
+      modeWalk:"🚶 Jala", modeBike:"🚲 Ratas", modeCar:"🚗 Auto",
       startBtn:"🧭 Käivita GPS", nearbyBtn:"📍 Avasta lähedal", photoBtn:"📷 Foto", friendsBtn:"👥 Sõbrad & Grupp", arBtn:"🕶️ AR", emergBtn:"🚨 Hädaabi", notifBtn:"🔔 Teavitused",
       listenBtn:"🔔 Kuula kaja", hintBtn:"💡 Vihje (-20 p)", submitBtn:"Kinnita vastus", nextBtn:"Edasi järgmise paiga juurde ➡️",
-      resetBtn:"🗑️ Nulli progress", closeBtn:"Sulge", shareBtn:"📤 Jaga tulemust", langBtn:"🇬🇧 ENG",
+      resetBtn:"🗑️ Nulli progress", closeBtn:"Sulge", shareBtn:"📤 Jaga tulemust", langBtn:"🇬🇧 ENG", ttsBtn:"🔊",
       friendsTitle:"👥 Sõbrad & Grupituur", addFriendPh:"Sõbra nimi...", addFriendBtn:"Lisa", createGroupBtn:"Loo kood", joinGroupBtn:"Ühine koodiga", groupPrefix:"GRUPP-KOOD: ",
       arTitle:"🕶️ AR-vaade", arSnapBtn:"📸 Jäädvusta", adminTitle:"🔐 Admin paneel", adminUnlockBtn:"🔓 Ava kõik", adminScoreBtn:"+100 p", adminSimBtn:"⚡ Simuleeri", adminResetBtn:"🗑️ Nulli", adminExportBtn:"📤 Ekspordi", adminImportBtn:"📥 Impordi",
       chatPh:"Küsi giidilt...", answerPh:"Sisesta oma vastus...", notifGranted:"🔔 Teavitused lubatud!", notifDenied:"🔔 Teavitused keelatud", photoSaved:"📷 Foto salvestatud!", photoErr:"📷 Kaamera pole saadaval", gpsNotActive:"Käivita enne GPS", gpsNotSupported:"GPS pole toetatud",
@@ -304,7 +304,7 @@
       modeWalk:"🚶 Walk", modeBike:"🚲 Bike", modeCar:"🚗 Car",
       startBtn:"🧭 Start GPS", nearbyBtn:"📍 Explore Nearby", photoBtn:"📷 Photo", friendsBtn:"👥 Friends & Group", arBtn:"🕶️ AR", emergBtn:"🚨 Emergency", notifBtn:"🔔 Notifications",
       listenBtn:"🔔 Play Echo", hintBtn:"💡 Hint (-20 p)", submitBtn:"Submit Answer", nextBtn:"Continue to next ➡️",
-      resetBtn:"🗑️ Reset Progress", closeBtn:"Close", shareBtn:"📤 Share Result", langBtn:"🇪🇪 EST",
+      resetBtn:"🗑️ Reset Progress", closeBtn:"Close", shareBtn:"📤 Share Result", langBtn:"🇪🇪 EST", ttsBtn:"🔊",
       friendsTitle:"👥 Friends & Group Tour", addFriendPh:"Friend's name...", addFriendBtn:"Add", createGroupBtn:"Create code", joinGroupBtn:"Join with code", groupPrefix:"GROUP CODE: ",
       arTitle:"🕶️ AR View", arSnapBtn:"📸 Capture", adminTitle:"🔐 Admin Panel", adminUnlockBtn:"🔓 Unlock All", adminScoreBtn:"+100 p", adminSimBtn:"⚡ Simulate", adminResetBtn:"🗑️ Reset", adminExportBtn:"📤 Export", adminImportBtn:"📥 Import",
       chatPh:"Ask guide...", answerPh:"Enter your answer...", notifGranted:"🔔 Notifications enabled!", notifDenied:"🔔 Notifications denied", photoSaved:"📷 Photo saved!", photoErr:"📷 Camera unavailable", gpsNotActive:"Start GPS first", gpsNotSupported:"GPS not supported",
@@ -477,7 +477,7 @@
     const c = document.createElement('link'); c.rel='stylesheet'; c.href=proto+cdn+'leaflet.css'; document.head.appendChild(c);
     const s = document.createElement('script'); s.src=proto+cdn+'leaflet.js'; s.onload=initGame; document.body.appendChild(s);
 
-    let saved = JSON.parse(localStorage.getItem('tartuAiGuide12')) || { score:100, found:[], achievements:[], totalCorrect:0, lastVisitDate:null, streak:0 };
+    let saved = JSON.parse(localStorage.getItem('tartuAiGuide13')) || { score:100, found:[], achievements:[], totalCorrect:0, lastVisitDate:null, streak:0 };
     let score = saved.score, foundIds = saved.found, unlockedAchievements = saved.achievements || [], totalCorrect = saved.totalCorrect || 0;
     let toursCompleted = new Set(JSON.parse(localStorage.getItem('tartuToursDone')||'[]'));
 
@@ -485,16 +485,46 @@
     function setText(id, txt){ const e=el(id); if(e) e.innerText=txt; }
     function setWidth(id, w){ const e=el(id); if(e) e.style.width=w; }
     function t(k){ return uiText[lang][k]; }
-    function saveState(){ localStorage.setItem('tartuAiGuide12', JSON.stringify({score, found:foundIds, achievements:unlockedAchievements, totalCorrect, lastVisitDate:saved.lastVisitDate, streak:saved.streak})); }
+    function saveState(){ localStorage.setItem('tartuAiGuide13', JSON.stringify({score, found:foundIds, achievements:unlockedAchievements, totalCorrect, lastVisitDate:saved.lastVisitDate, streak:saved.streak})); }
     function updateStreak(){ const today=new Date().toISOString().slice(0,10); if(saved.lastVisitDate===today) return; const y=new Date(Date.now()-86400000).toISOString().slice(0,10); saved.streak = saved.lastVisitDate===y?(saved.streak||0)+1:1; saved.lastVisitDate=today; saveState(); renderStreak(); }
     function renderStreak(){ setText('streakDisplay',"🔥 "+(saved.streak||0)); }
     function getTourPoints(){ const tc=tourConfig[currentTour]; return echoes.filter(e=>e.id>=tc.start&&e.id<=tc.end); }
     function showToast(text,isEcho=false){ const cont=el('toastContainer'); if(!cont) return; cont.innerHTML=""; const div=document.createElement('div'); div.className='toast'+(isEcho?' echo-toast':''); div.innerHTML=text; cont.appendChild(div); setTimeout(()=>{ if(div.parentNode) div.parentNode.removeChild(div); },3000); }
-    function unlockAchievement(id){ if(unlockedAchievements.includes(id)) return; unlockedAchievements.push(id); saveState(); renderAchievements(); const a=achievementsConfig.find(x=>x.id===id); if(a) showToast(`${a.icon} <strong>${lang==='et'?a.et:a.en}</strong>`); }
+    function unlockAchievement(id){ if(unlockedAchievements.includes(id)) return; unlockedAchievements.push(id); saveState(); renderAchievements(); const a=achievementsConfig.find(x=>x.id===id); if(a){ showToast(`${a.icon} <strong>${lang==='et'?a.et:a.en}</strong>`); speak(lang==='et'?a.et:a.en); } }
     function renderAchievements(){ const wall=el('badgeWall'); if(!wall) return; wall.innerHTML=""; achievementsConfig.forEach(a=>{ const div=document.createElement('div'); div.className='achievement'+(unlockedAchievements.includes(a.id)?' unlocked':''); div.textContent=a.icon; div.title=(lang==='et'?a.et:a.en); wall.appendChild(div); }); setText('achievementsTitle', t('achTitle')); setText('achievementsCount', unlockedAchievements.length+" / "+achievementsConfig.length); }
     function addChatMessage(text,sender='ai'){ const box=el('chatBox'); if(!box) return; const div=document.createElement('div'); div.className='msg '+(sender==='ai'?'msg-ai':'msg-user'); div.innerHTML=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'); box.appendChild(div); box.scrollTop=box.scrollHeight; }
-    function sendChat(presetText){ const inp=el('chatInput'); const text=presetText||(inp?inp.value.trim():""); if(!text) return; addChatMessage(text,'user'); if(!presetText && inp) inp.value=""; setTimeout(()=>{ addChatMessage(generateAiReply(text),'ai'); },300); }
-    function generateAiReply(rawQ){ const q=rawQ.toLowerCase(); const tp=getTourPoints(); const target=tp.find(e=>e.id===echoes[currentIdx].id)||tp[0]||echoes[0]; const distStr=userLat!==null?Math.round(calcDistance(userLat,userLng,echoes[currentIdx].lat,echoes[currentIdx].lng))+" m":(lang==='et'?"GPS pole veel sees":"GPS not active yet"); if(lang==='et'){ if(q.includes("mis äpp")||q.includes("mõte")||q.includes("kuidas")) return "See on interaktiivne Tartu avastusmäng ja linnagiid! Saad liikuda jalgsi, rattaga või autoga 150 Tartu paiga juurde (10 teematuuri × 15 kohta)."; if(q.includes("wc")||q.includes("tualett")) return "🚻 Lähimad avalikud WC-d kesklinnas: Raekoja plats, Küüni tn, Pirogovi park, Kaubamaja, Turuhoone, ERM."; if(q.includes("vesi")) return "🚰 Tasuta joogiveekraanid: Raekoja plats, Toomemägi, Emajõe äär, Botaanikaaed."; if(q.includes("buss")||q.includes("ratas")) return "🚌 Bussis viipekaart (1,50 €/h). Smart Bike äpiga. Parkimine: A-piirkond (15 min tasuta), B-piirkond (90 min tasuta)."; if(q.includes("kuhu")||q.includes("edasi")||q.includes("kaugel")){ const verb=travelMode==='car'?"Sõida":travelMode==='bike'?"Vänta":"Liigu"; return `🧭 Sihtmärk: **${target.et.title}** (${distStr}). ${verb} sinise ringi suunas!`; } if(q.includes("vihje")) return `💡 Vihje: ${target.et.hint}`; if(q.includes("fakt")) return "✨ "+funFacts.et[Math.floor(Math.random()*funFacts.et.length)]; return `Sinu järgmine peatus on **${target.et.title}** (${distStr}).`; } else { if(q.includes("what is")||q.includes("how")) return "This is an interactive Tartu city quest & AI guide! Explore 150 Tartu landmarks in 10 tours of 15 stops each."; if(q.includes("wc")||q.includes("toilet")) return "🚻 Public toilets downtown: Town Hall Square, Küüni St, Pirogov Park, Kaubamaja, Market Hall, ERM."; if(q.includes("water")) return "🚰 Free drinking water: Town Hall Square, Toome Hill, Emajõgi riverside, Botanical Garden."; if(q.includes("bus")||q.includes("bike")) return "🚌 Tap bank card on buses (1.50 €/h). Smart Bike via app. Parking: Zone A (15 min free), Zone B (90 min free)."; if(q.includes("where")||q.includes("next")||q.includes("far")){ const verb=travelMode==='car'?"Drive":travelMode==='bike'?"Cycle":"Walk"; return `🧭 Target: **${target.en.title}** (${distStr}). ${verb} toward the blue circle!`; } if(q.includes("hint")) return `💡 Hint: ${target.en.hint}`; if(q.includes("fact")) return "✨ "+funFacts.en[Math.floor(Math.random()*funFacts.en.length)]; return `Next stop: **${target.en.title}** (${distStr}).`; } }
+    function sendChat(presetText){ const inp=el('chatInput'); const text=presetText||(inp?inp.value.trim():""); if(!text) return; addChatMessage(text,'user'); if(!presetText && inp) inp.value=""; setTimeout(()=>{ const reply=generateAiReply(text); addChatMessage(reply,'ai'); speak(reply); },300); }
+    function generateAiReply(rawQ){ const q=rawQ.toLowerCase(); const tp=getTourPoints(); const target=tp.find(e=>e.id===echoes[currentIdx].id)||tp[0]||echoes[0]; const distStr=userLat!==null?Math.round(calcDistance(userLat,userLng,echoes[currentIdx].lat,echoes[currentIdx].lng))+" m":(lang==='et'?"GPS pole veel sees":"GPS not active yet"); if(lang==='et'){ if(q.includes("mis äpp")||q.includes("mõte")||q.includes("kuidas")) return "See on interaktiivne Tartu avastusmäng ja linnagiid! Saad liikuda jala, rattaga või autoga 150 Tartu paiga juurde (10 teematuuri × 15 kohta)."; if(q.includes("wc")||q.includes("tualett")) return "🚻 Lähimad avalikud WC-d kesklinnas: Raekoja plats, Küüni tn, Pirogovi park, Kaubamaja, Turuhoone, ERM."; if(q.includes("vesi")) return "🚰 Tasuta joogiveekraanid: Raekoja plats, Toomemägi, Emajõe äär, Botaanikaaed."; if(q.includes("buss")||q.includes("ratas")) return "🚌 Bussis viipekaart (1,50 €/h). Smart Bike äpiga. Parkimine: A-piirkond (15 min tasuta), B-piirkond (90 min tasuta)."; if(q.includes("kuhu")||q.includes("edasi")||q.includes("kaugel")){ const verb=travelMode==='car'?"Sõida":travelMode==='bike'?"Vänta":"Kõnni"; return `🧭 Sihtmärk: **${target.et.title}** (${distStr}). ${verb} sinise ringi suunas!`; } if(q.includes("vihje")) return `💡 Vihje: ${target.et.hint}`; if(q.includes("fakt")) return "✨ "+funFacts.et[Math.floor(Math.random()*funFacts.et.length)]; return `Sinu järgmine peatus on **${target.et.title}** (${distStr}).`; } else { if(q.includes("what is")||q.includes("how")) return "This is an interactive Tartu city quest & AI guide! Explore 150 Tartu landmarks in 10 tours of 15 stops each."; if(q.includes("wc")||q.includes("toilet")) return "🚻 Public toilets downtown: Town Hall Square, Küüni St, Pirogov Park, Kaubamaja, Market Hall, ERM."; if(q.includes("water")) return "🚰 Free drinking water: Town Hall Square, Toome Hill, Emajõgi riverside, Botanical Garden."; if(q.includes("bus")||q.includes("bike")) return "🚌 Tap bank card on buses (1.50 €/h). Smart Bike via app. Parking: Zone A (15 min free), Zone B (90 min free)."; if(q.includes("where")||q.includes("next")||q.includes("far")){ const verb=travelMode==='car'?"Drive":travelMode==='bike'?"Cycle":"Walk"; return `🧭 Target: **${target.en.title}** (${distStr}). ${verb} toward the blue circle!`; } if(q.includes("hint")) return `💡 Hint: ${target.en.hint}`; if(q.includes("fakt")||q.includes("fact")) return "✨ "+funFacts.en[Math.floor(Math.random()*funFacts.en.length)]; return `Next stop: **${target.en.title}** (${distStr}).`; } }
+
+    // ===== TTS (naishääl) =====
+    function pickFemaleVoice(){
+      if(!('speechSynthesis' in window)) return null;
+      const voices=window.speechSynthesis.getVoices();
+      if(!voices.length) return null;
+      const preferred=["female","woman","nais","zira","samantha","victoria","karen","moira","tessa","fiona","google uk english female","google us english"];
+      for(const v of voices){
+        const n=(v.name||"").toLowerCase();
+        if(preferred.some(p=>n.includes(p))) return v;
+      }
+      const langPrefix=lang==='et'?'et':'en';
+      return voices.find(v=>v.lang && v.lang.toLowerCase().startsWith(langPrefix)) || voices[0];
+    }
+    function loadVoices(){ ttsVoice=pickFemaleVoice(); }
+    if('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged=loadVoices; loadVoices(); }
+    function speak(text){
+      if(!ttsEnabled || !('speechSynthesis' in window)) return;
+      try{
+        window.speechSynthesis.cancel();
+        const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
+        u.lang=lang==='et'?'et-EE':'en-US';
+        u.rate=1; u.pitch=1.15;
+        if(!ttsVoice) ttsVoice=pickFemaleVoice();
+        if(ttsVoice) u.voice=ttsVoice;
+        window.speechSynthesis.speak(u);
+      }catch(e){}
+    }
+    function toggleTTS(){ ttsEnabled=!ttsEnabled; localStorage.setItem('tartuTTS', ttsEnabled?'on':'off'); showToast(ttsEnabled?'🔊 TTS ON':'🔇 TTS OFF', true); }
+
     async function loadWeather(){ const pill=el('weatherPill'); if(!pill) return; try{ const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=58.38&longitude=26.72&current_weather=true'); const d=await res.json(); const temp=Math.round(d.current_weather.temperature); const code=d.current_weather.weathercode; let icon='🌤️'; if(code>=51&&code<=67) icon='🌧️'; else if(code>=71&&code<=77) icon='❄️'; else if(code>=95) icon='⛈️'; else if(code===0) icon='☀️'; pill.innerText=`${icon} ${temp}°C · Tartu`; }catch(e){ pill.innerText='🌤️ Ilm pole saadaval'; } }
     async function takePhoto(){ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ showToast(t('photoErr'),true); return; } try{ const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); const video=document.createElement('video'); video.srcObject=stream; await video.play(); const canvas=document.createElement('canvas'); canvas.width=video.videoWidth; canvas.height=video.videoHeight; canvas.getContext('2d').drawImage(video,0,0); stream.getTracks().forEach(tr=>tr.stop()); const dataUrl=canvas.toDataURL('image/jpeg',0.8); const img=el('photoPreview'); if(img){ img.src=dataUrl; img.classList.remove('hidden'); } const photos=JSON.parse(localStorage.getItem('tartuPhotos')||'{}'); photos[echoes[currentIdx].id]=dataUrl; localStorage.setItem('tartuPhotos',JSON.stringify(photos)); unlockAchievement('photo_taken'); showToast(t('photoSaved'),true); }catch(e){ showToast(t('photoErr'),true); } }
     function callEmergency(){ if(confirm(t('confEmerg'))) window.location.href="tel:112"; }
@@ -539,13 +569,44 @@
     function selectFirstUnfound(){ const pts=getTourPoints(); const found=pts.find(e=>!foundIds.includes(e.id)); currentIdx=found?echoes.findIndex(x=>x.id===found.id):echoes.findIndex(x=>x.id===pts[0].id); }
     function renderTarget(){ const target=echoes[currentIdx]; if(!target) return; setText('targetLabel', t('targetPrefix')+target[lang].title+(foundIds.includes(target.id)?t('foundTag'):"")); const pts=getTourPoints(); const done=pts.filter(e=>foundIds.includes(e.id)).length; setText('progDisplay', done+" / 15"); setText('scoreDisplay', score+" p"); setWidth('progBar', (done/15*100)+"%"); }
     function initMap(){ if(typeof L==='undefined') return; const mp=el('map'); if(!mp) return; map=L.map('map').setView([58.38,26.72],13); L.tileLayer(proto+tiles,{maxZoom:19}).addTo(map); updateMapTarget(); }
-    function updateMapTarget(){ if(!map||typeof L==='undefined') return; markers.forEach(m=>map.removeLayer(m)); markers=[]; const target=echoes[currentIdx]; if(!target) return; if(targetCircle) map.removeLayer(targetCircle); targetCircle=L.circle([target.lat,target.lng],{radius:modeConfig[travelMode].radius,color:'#38bdf8',fillOpacity:.15}).addTo(map); markers.push(L.marker([target.lat,target.lng]).addTo(map)); map.setView([target.lat,target.lng],14); }
+
+    function updateMapTarget(){
+      if(!map||typeof L==='undefined') return;
+      markers.forEach(m=>map.removeLayer(m));
+      markers=[];
+      const pts=getTourPoints();
+      pts.forEach(p=>{
+        if(p.id===echoes[currentIdx].id) return;
+        const isFound=foundIds.includes(p.id);
+        const dot=L.circleMarker([p.lat,p.lng],{
+          radius: isFound ? 6 : 5,
+          color: isFound ? '#10b981' : '#38bdf8',
+          fillColor: isFound ? '#10b981' : '#38bdf8',
+          fillOpacity: 0.85,
+          weight: 2
+        }).addTo(map);
+        dot.on('click', ()=>{
+          const idx=echoes.findIndex(x=>x.id===p.id);
+          if(idx>=0){ currentIdx=idx; renderTarget(); updateMapTarget(); openEchoCard(p); }
+        });
+        markers.push(dot);
+      });
+      const target=echoes[currentIdx];
+      if(!target) return;
+      if(targetCircle) map.removeLayer(targetCircle);
+      targetCircle=L.circle([target.lat,target.lng],{radius:modeConfig[travelMode].radius,color:'#38bdf8',fillOpacity:.15}).addTo(map);
+      const mainMarker=L.marker([target.lat,target.lng]).addTo(map);
+      mainMarker.on('click', ()=>openEchoCard(target));
+      markers.push(mainMarker);
+      map.setView([target.lat,target.lng],14);
+    }
+
     function startTracking(){ if(!navigator.geolocation){ showToast(t('gpsNotSupported'),true); return; } navigator.geolocation.watchPosition(pos=>{ userLat=pos.coords.latitude; userLng=pos.coords.longitude; if(lastUserPos) tourDistanceWalked+=calcDistance(lastUserPos.lat,lastUserPos.lng,userLat,userLng); lastUserPos={lat:userLat,lng:userLng}; updateUserMarker(); const target=echoes[currentIdx]; const d=Math.round(calcDistance(userLat,userLng,target.lat,target.lng)); setText('radarCircle', d+" m"); const radius=modeConfig[travelMode].radius; if(d<=radius) openEchoCard(target); else if(d<50 && lastMilestoneNotified!==target.id){ lastMilestoneNotified=target.id; showToast("📍 "+target[lang].title,true); notify("Tartu AI Giid", target[lang].title); } if(travelMode==='car'&&pedestrianOnlyIds.includes(target.id)) unlockAchievement('car_detect'); }, err=>{ showToast("GPS: "+err.message,true); }, {enableHighAccuracy:true,maximumAge:1000,timeout:10000}); }
     function updateUserMarker(){ if(!map||typeof L==='undefined') return; if(userMarker) userMarker.setLatLng([userLat,userLng]); else userMarker=L.circleMarker([userLat,userLng],{radius:8,color:'#10b981',fillOpacity:.8}).addTo(map); }
-    function openEchoCard(target){ const card=el('echoCard'); if(!card) return; card.classList.remove('hidden'); setText('echoTitle',target[lang].title); setText('echoStory',target[lang].story); const hb=el('hintBox'); if(hb) hb.classList.add('hidden'); const fb=el('factBox'); if(fb) fb.classList.add('hidden'); const fbb=el('feedbackBox'); if(fbb) fbb.classList.add('hidden'); const naf=el('nextAfterFactBtn'); if(naf) naf.classList.add('hidden'); const ai=el('answerInput'); if(ai) ai.value=""; usedHintThisTarget=false; currentQuestionStart=Date.now(); card.scrollIntoView({behavior:'smooth'}); }
+    function openEchoCard(target){ const card=el('echoCard'); if(!card) return; card.classList.remove('hidden'); setText('echoTitle',target[lang].title); setText('echoStory',target[lang].story); const hb=el('hintBox'); if(hb) hb.classList.add('hidden'); const fb=el('factBox'); if(fb) fb.classList.add('hidden'); const fbb=el('feedbackBox'); if(fbb) fbb.classList.add('hidden'); const naf=el('nextAfterFactBtn'); if(naf) naf.classList.add('hidden'); const ai=el('answerInput'); if(ai) ai.value=""; usedHintThisTarget=false; currentQuestionStart=Date.now(); speak(target[lang].story); card.scrollIntoView({behavior:'smooth'}); }
     function playEchoSound(){ if(!echoAudioCtx) echoAudioCtx=new (window.AudioContext||window.webkitAudioContext)(); const o=echoAudioCtx.createOscillator(); const g=echoAudioCtx.createGain(); o.type='sine'; o.frequency.value=660; g.gain.value=.1; o.connect(g).connect(echoAudioCtx.destination); o.start(); setTimeout(()=>{o.frequency.value=440;},200); setTimeout(()=>{o.stop();},450); showToast("🔔",true); }
     function showHint(){ if(usedHintThisTarget) return; usedHintThisTarget=true; score=Math.max(0,score-20); saveState(); const target=echoes[currentIdx]; const box=el('hintBox'); if(box){ box.innerText=(lang==='et'?'💡 Vihje: ':'💡 Hint: ')+target[lang].hint; box.classList.remove('hidden'); } renderTarget(); }
-    function checkAnswer(){ const inpEl=el('answerInput'); if(!inpEl) return; const inp=inpEl.value.trim().toLowerCase(); if(!inp) return; const target=echoes[currentIdx]; const answers=target[lang].answers.map(a=>a.toLowerCase()); const fb=el('feedbackBox'); if(answers.includes(inp)){ if(!foundIds.includes(target.id)) foundIds.push(target.id); score+=usedHintThisTarget?30:50; totalCorrect++; consecutiveCorrect++; const elp=(Date.now()-currentQuestionStart)/1000; if(elp<5){ fastAnswerCount++; if(fastAnswerCount>=5) unlockAchievement('fast_5'); } if(consecutiveCorrect>=5) unlockAchievement('streak_5'); if(totalCorrect>=10) unlockAchievement('ten_right'); if(totalCorrect>=50) unlockAchievement('fifty_right'); if(totalCorrect>=100) unlockAchievement('hundred_right'); if(foundIds.length===150) unlockAchievement('all_150'); unlockAchievement('first_echo'); const pts=getTourPoints(); if(pts.every(e=>foundIds.includes(e.id))){ unlockAchievement('tour_done'); if(!usedHintThisTarget) unlockAchievement('no_hints'); if(!skippedThisTour) unlockAchievement('no_skip'); if(!toursCompleted.has(currentTour)){ toursCompleted.add(currentTour); localStorage.setItem('tartuToursDone', JSON.stringify([...toursCompleted])); if(toursCompleted.size>=5) unlockAchievement('tour_5'); } } saveState(); if(fb){ fb.innerText=t('correctMsg'); fb.style.background='rgba(16,185,129,.15)'; fb.style.color='#6ee7b7'; fb.classList.remove('hidden'); } const fact=el('factBox'); if(fact){ fact.innerText=target[lang].fact; fact.classList.remove('hidden'); } const naf=el('nextAfterFactBtn'); if(naf) naf.classList.remove('hidden'); renderTarget(); } else { if(fb){ fb.innerText=t('wrongMsg'); fb.style.background='rgba(239,68,68,.15)'; fb.style.color='#fca5a5'; fb.classList.remove('hidden'); } } }
+    function checkAnswer(){ const inpEl=el('answerInput'); if(!inpEl) return; const inp=inpEl.value.trim().toLowerCase(); if(!inp) return; const target=echoes[currentIdx]; const answers=target[lang].answers.map(a=>a.toLowerCase()); const fb=el('feedbackBox'); if(answers.includes(inp)){ if(!foundIds.includes(target.id)) foundIds.push(target.id); score+=usedHintThisTarget?30:50; totalCorrect++; consecutiveCorrect++; const elp=(Date.now()-currentQuestionStart)/1000; if(elp<5){ fastAnswerCount++; if(fastAnswerCount>=5) unlockAchievement('fast_5'); } if(consecutiveCorrect>=5) unlockAchievement('streak_5'); if(totalCorrect>=10) unlockAchievement('ten_right'); if(totalCorrect>=50) unlockAchievement('fifty_right'); if(totalCorrect>=100) unlockAchievement('hundred_right'); if(foundIds.length===150) unlockAchievement('all_150'); unlockAchievement('first_echo'); const pts=getTourPoints(); if(pts.every(e=>foundIds.includes(e.id))){ unlockAchievement('tour_done'); if(!usedHintThisTarget) unlockAchievement('no_hints'); if(!skippedThisTour) unlockAchievement('no_skip'); if(!toursCompleted.has(currentTour)){ toursCompleted.add(currentTour); localStorage.setItem('tartuToursDone', JSON.stringify([...toursCompleted])); if(toursCompleted.size>=5) unlockAchievement('tour_5'); } } saveState(); if(fb){ fb.innerText=t('correctMsg'); fb.style.background='rgba(16,185,129,.15)'; fb.style.color='#6ee7b7'; fb.classList.remove('hidden'); } const fact=el('factBox'); if(fact){ fact.innerText=target[lang].fact; fact.classList.remove('hidden'); } const naf=el('nextAfterFactBtn'); if(naf) naf.classList.remove('hidden'); speak(target[lang].fact); renderTarget(); updateMapTarget(); } else { if(fb){ fb.innerText=t('wrongMsg'); fb.style.background='rgba(239,68,68,.15)'; fb.style.color='#fca5a5'; fb.classList.remove('hidden'); } } }
     function proceedNext(){ const pts=getTourPoints(); const next=pts.find(e=>!foundIds.includes(e.id)); if(next){ currentIdx=echoes.findIndex(x=>x.id===next.id); const card=el('echoCard'); if(card) card.classList.add('hidden'); renderTarget(); updateMapTarget(); lastMilestoneNotified=-1; } else showTourSummary(); }
     function simulateArrival(){ const target=echoes[currentIdx]; userLat=target.lat; userLng=target.lng; updateUserMarker(); setText('radarCircle',"0 m"); openEchoCard(target); }
     function skipTarget(){ skippedThisTour=true; proceedNext(); }
@@ -553,10 +614,9 @@
     function showTourSummary(){ const pts=getTourPoints(); const done=pts.filter(e=>foundIds.includes(e.id)).length; const card=el('summaryCard'); if(!card) return; card.classList.remove('hidden'); const st=el('summaryStats'); if(st) st.innerHTML=`<strong>${lang==='et'?'Teematuur':'Tour'}:</strong> ${lang==='et'?tourConfig[currentTour].et:tourConfig[currentTour].en}<br><strong>${lang==='et'?'Leitud':'Found'}:</strong> ${done} / 15<br><strong>${lang==='et'?'Skoor':'Score'}:</strong> ${score} p<br><strong>${lang==='et'?'Distants':'Distance'}:</strong> ${Math.round(tourDistanceWalked)} m`; card.scrollIntoView({behavior:'smooth'}); }
     function hideSummary(){ const card=el('summaryCard'); if(card) card.classList.add('hidden'); }
     function shareResult(){ const text=`Tartu AI Giid – ${score} p, ${foundIds.length}/150, 🔥${saved.streak||0}`; if(navigator.share) navigator.share({title:'Tartu AI Giid',text}).catch(()=>{}); else navigator.clipboard.writeText(text).then(()=>showToast("📋",true)); }
-    function resetGame(){ if(!confirm(t('confReset'))) return; localStorage.removeItem('tartuAiGuide12'); localStorage.removeItem('tartuPhotos'); localStorage.removeItem('tartuToursDone'); location.reload(); }
+    function resetGame(){ if(!confirm(t('confReset'))) return; localStorage.removeItem('tartuAiGuide13'); localStorage.removeItem('tartuPhotos'); localStorage.removeItem('tartuToursDone'); location.reload(); }
     function toggleLang(){ lang=lang==='et'?'en':'et'; localStorage.setItem('tartuLang',lang); location.reload(); }
-
-    function handleTitleClick(){ titleClicks++; if(titleClicks>=5){ titleClicks=0; openAdmin(); } setTimeout(()=>{ if(titleClicks>0) titleClicks--; }, 1500); }
+    function handleTitleClick(){ titleClicks++; if(titleClicks>=5){ titleClicks=0; openAdmin(); } setTimeout(()=>{ if(titleClicks>0) titleClicks--; },1500); }
 
     function openFriends(){ const m=el('friendsModal'); if(m) m.classList.remove('hidden'); renderFriends(); }
     function closeFriends(){ const m=el('friendsModal'); if(m) m.classList.add('hidden'); }
@@ -574,10 +634,10 @@
     function closeAdmin(){ const m=el('adminModal'); if(m) m.classList.add('hidden'); }
     function adminUnlockAll(){ unlockedAchievements = achievementsConfig.map(a=>a.id); saveState(); renderAchievements(); openAdmin(); showToast("🔓",true); }
     function adminAddScore(){ score+=100; saveState(); renderTarget(); openAdmin(); }
-    function adminSimulateAll(){ foundIds = echoes.map(e=>e.id); saveState(); renderTarget(); openAdmin(); showToast("⚡",true); }
-    function adminReset(){ if(confirm(t('confReset'))){ localStorage.removeItem('tartuAiGuide12'); localStorage.removeItem('tartuPhotos'); localStorage.removeItem('tartuToursDone'); location.reload(); } }
+    function adminSimulateAll(){ foundIds = echoes.map(e=>e.id); saveState(); renderTarget(); updateMapTarget(); openAdmin(); showToast("⚡",true); }
+    function adminReset(){ if(confirm(t('confReset'))){ localStorage.removeItem('tartuAiGuide13'); localStorage.removeItem('tartuPhotos'); localStorage.removeItem('tartuToursDone'); location.reload(); } }
     function adminExport(){ const data=JSON.stringify({score, foundIds, unlockedAchievements, totalCorrect, streak:saved.streak}); navigator.clipboard.writeText(data).then(()=>showToast("📋 JSON kopeeritud",true)); }
-    function adminImportPrompt(){ const raw=prompt('JSON:'); if(!raw) return; try{ const d=JSON.parse(raw); if(d.score!==undefined) score=d.score; if(Array.isArray(d.foundIds)) foundIds=d.foundIds; if(Array.isArray(d.unlockedAchievements)) unlockedAchievements=d.unlockedAchievements; saveState(); renderAchievements(); renderTarget(); openAdmin(); showToast("📥 Import OK",true); }catch(e){ showToast("❌ JSON viga",true); } }
+    function adminImportPrompt(){ const raw=prompt('JSON:'); if(!raw) return; try{ const d=JSON.parse(raw); if(d.score!==undefined) score=d.score; if(Array.isArray(d.foundIds)) foundIds=d.foundIds; if(Array.isArray(d.unlockedAchievements)) unlockedAchievements=d.unlockedAchievements; saveState(); renderAchievements(); renderTarget(); updateMapTarget(); openAdmin(); showToast("📥 Import OK",true); }catch(e){ showToast("❌ JSON viga",true); } }
   </script>
 </body>
 </html>
