@@ -577,7 +577,7 @@
     function setTour(id){ currentTour=parseInt(id,10); localStorage.setItem('tartuTour',currentTour); selectFirstUnfound(); renderTarget(); updateMapTarget(); skippedThisTour=false; }
     function selectFirstUnfound(){ const pts=getTourPoints(); const found=pts.find(e=>!foundIds.includes(e.id)); currentIdx=found?echoes.findIndex(x=>x.id===found.id):echoes.findIndex(x=>x.id===pts[0].id); }
     function renderTarget(){ const target=echoes[currentIdx]; if(!target) return; setText('targetLabel', t('targetPrefix')+target[lang].title+(foundIds.includes(target.id)?t('foundTag'):"")); const pts=getTourPoints(); const done=pts.filter(e=>foundIds.includes(e.id)).length; setText('progDisplay', done+" / 15"); setText('scoreDisplay', score+" p"); setWidth('progBar', (done/15*100)+"%"); }
-    function initMap(){ if(typeof L==='undefined') return; const mp=el('map'); if(!mp) return; map=L.map('map').setView([58.38,26.72],13); L.tileLayer(proto+tiles,{maxZoom:19}).addTo(map); updateMapTarget(); }
+    function initMap(){ if(typeof L==='undefined') return; const mp=el('map'); if(!mp) return; map=L.map('map').setView([58.38,26.72],15); L.tileLayer(proto+tiles,{maxZoom:19}).addTo(map); updateMapTarget(); }
 
     function updateMapTarget(){
       if(!map||typeof L==='undefined') return;
