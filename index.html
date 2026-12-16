@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0f19" />
-  <title>Tartu AI Giid 12.0 – Final</title>
+  <title>Tartu AI Giid 13.0 – Final</title>
   <style>
     :root { --bg:#0b0f19; --card:#151c2c; --accent:#38bdf8; --accent-glow:rgba(56,189,248,.35); --text:#f1f5f9; --muted:#94a3b8; --success:#10b981; --warn:#f59e0b; --danger:#ef4444; --gold:#fbbf24; }
     * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
@@ -43,8 +43,7 @@
     .nav-bar { display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:10px 12px; border-radius:12px; margin-bottom:10px; border:1px solid #1e293b; }
     .radar-pill { background:rgba(56,189,248,.15); color:var(--accent); font-weight:800; padding:6px 12px; border-radius:20px; font-size:.9rem; white-space:nowrap; }
     #map { height:210px; width:100%; border-radius:12px; z-index:1; border:1px solid #334155; background:#0f172a; }
-    .leaflet-tile-pane { filter: brightness(0.6) contrast(1.15); }
- 
+    .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
     button { width:100%; padding:11px; border:none; border-radius:12px; font-size:.9rem; font-weight:600; cursor:pointer; }
     .btn-primary { background:var(--accent); color:#0f172a; }
     .btn-secondary { background:#1e293b; color:var(--text); border:1px solid #334155; }
@@ -473,18 +472,8 @@
     {id:149,lat:58.4085,lng:26.7485,et:{title:"149. Tartu maastikukaitseala",story:"Mis ala see on?",hint:"Looduskaitse...",answers:["maastikukaitseala","kaitseala"],fact:"📜 Kaitstud loodus."},en:{title:"149. Tartu Landscape Reserve",story:"What area is this?",hint:"Nature protection...",answers:["landscape reserve","reserve"],fact:"📜 Protected nature."}},
     {id:150,lat:58.3800,lng:26.7200,et:{title:"150. Lõplik Finaal – Tartu",story:"Oled läbinud kõik 150 Tartu paika! Mis on Tartu hüüdnimi?",hint:"Vaimupealinn või südamilinn?",answers:["vaimupealinn","südamilinn"],fact:"📜 Palju õnne! Tartu on Eesti vaimupealinn."},en:{title:"150. Ultimate Finale – Tartu",story:"You completed all 150 Tartu places! What is Tartu's nickname?",hint:"Spiritual capital or heart city?",answers:["spiritual capital","heart city"],fact:"📜 Congratulations! Tartu is Estonia's spiritual capital."}}
   ];    const proto = "https" + "://";
-        const tiles = "mt1.google" + ".com/vt/lyrs=y&hl=et&x={x}&y={y}&z={z}";
-
-
-
-
-
-
-
-
-
-
-
+    const cdn = "cdnjs.cloudflare" + ".com/ajax/libs/leaflet/1.9.4/";
+    const tiles = "tile.openstreetmap" + ".org/{z}/{x}/{y}.png";
     const c = document.createElement('link'); c.rel='stylesheet'; c.href=proto+cdn+'leaflet.css'; document.head.appendChild(c);
     const s = document.createElement('script'); s.src=proto+cdn+'leaflet.js'; s.onload=initGame; document.body.appendChild(s);
 
