@@ -608,7 +608,7 @@
       const mainMarker=L.marker([target.lat,target.lng]).addTo(map);
       mainMarker.on('click', ()=>openEchoCard(target));
       markers.push(mainMarker);
-      map.setView([target.lat,target.lng],15);
+      map.setView([target.lat,target.lng],14);
     }
 
     function startTracking(){ if(!navigator.geolocation){ showToast(t('gpsNotSupported'),true); return; } navigator.geolocation.watchPosition(pos=>{ userLat=pos.coords.latitude; userLng=pos.coords.longitude; if(lastUserPos) tourDistanceWalked+=calcDistance(lastUserPos.lat,lastUserPos.lng,userLat,userLng); lastUserPos={lat:userLat,lng:userLng}; updateUserMarker(); const target=echoes[currentIdx]; const d=Math.round(calcDistance(userLat,userLng,target.lat,target.lng)); setText('radarCircle', d+" m"); const radius=modeConfig[travelMode].radius; if(d<=radius) openEchoCard(target); else if(d<50 && lastMilestoneNotified!==target.id){ lastMilestoneNotified=target.id; showToast("📍 "+target[lang].title,true); notify("Tartu AI Giid", target[lang].title); } if(travelMode==='car'&&pedestrianOnlyIds.includes(target.id)) unlockAchievement('car_detect'); }, err=>{ showToast("GPS: "+err.message,true); }, {enableHighAccuracy:true,maximumAge:1000,timeout:10000}); }
